@@ -1,9 +1,7 @@
 name: Build Kaajate APK
-
 on:
   push:
     branches: [ main ]
-
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -17,10 +15,9 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
       - name: Install
-        run: npm install
+        run: npm install --force
       - name: Add Android
         run: |
-          npm install @capacitor/core @capacitor/cli @capacitor/android
           npx cap add android || true
           npx cap sync android
       - name: Build APK
