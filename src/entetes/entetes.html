@@ -1,0 +1,54 @@
+<header class="app-header">
+  <div id="btn-retour" class="menu-toggle"><i class="fas fa-arrow-left retour-icon" title="Retour"></i></div>
+  <h1 class="app-title">En-têtes & pieds de page</h1>
+</header>
+<div class="app-container">
+  <div class="summary">
+    <div class="summary-label">Modèles pour vos reçus, factures et devis</div>
+    <div class="summary-value" id="en-count">0</div>
+    <i id="en-add" class="fas fa-plus-circle add-icon" title="Nouveau"></i>
+  </div>
+  <button id="en-gallery-btn" class="button-outline gallery-btn"><i class="fas fa-palette"></i> Voir les modèles d'exemple</button>
+  <input type="text" id="en-search" class="input" placeholder="Rechercher (nom, téléphone...)" />
+  <div id="en-list" class="list"></div>
+
+  <div id="en-form" class="popup hidden">
+    <div class="popup-box">
+      <i id="en-close" class="fas fa-times close-icon" title="Fermer"></i>
+      <h3 id="en-form-title">Nouvel en-tête</h3>
+      <div id="en-preview" class="tpl-sheet"></div>
+
+      <label class="section-title">Apparence</label>
+      <div class="field"><label>Modèle</label><div id="en-modele" class="choices"></div></div>
+      <div class="field"><label>Couleur</label><div id="en-couleurs" class="swatches"></div></div>
+      <div class="field"><label>Logo (facultatif)</label>
+        <div class="logo-row">
+          <input id="en-logo-file" class="input" type="file" accept="image/*" />
+          <button id="en-logo-clear" type="button" class="button-outline small hidden"><i class="fas fa-trash-alt"></i> Retirer</button>
+        </div>
+      </div>
+
+      <label class="section-title">En-tête (haut du document)</label>
+      <div class="field"><label for="en-nom">Nom de l'entreprise *</label><input id="en-nom" class="input" type="text" maxlength="100" /></div>
+      <div class="field"><label for="en-description">Description</label><textarea id="en-description" class="input" rows="2" maxlength="200" placeholder="Une ligne par information (ex : métier, slogan)"></textarea></div>
+      <div class="field"><label for="en-telephone">Téléphone</label><input id="en-telephone" class="input" type="tel" maxlength="30" /></div>
+      <div class="field"><label for="en-adresse">Adresse</label><textarea id="en-adresse" class="input" rows="2" maxlength="300"></textarea></div>
+
+      <label class="section-title">Pied de page (bas du document)</label>
+      <div class="field"><label for="en-message">Message</label><input id="en-message" class="input" type="text" maxlength="150" placeholder="Merci de votre confiance" /></div>
+      <div class="field"><label for="en-note">Mentions (RCCM, banque, conditions...)</label><textarea id="en-note" class="input" rows="3" maxlength="400"></textarea></div>
+      <label class="switch-row"><span>Afficher « Document généré automatiquement »</span><input id="en-auto" type="checkbox" checked /></label>
+      <label class="switch-row"><span>Utiliser par défaut</span><input id="en-default" type="checkbox" /></label>
+      <button id="en-save" class="button"><i class="fas fa-save"></i> Enregistrer</button>
+    </div>
+  </div>
+
+  <div id="en-gallery" class="popup hidden">
+    <div class="popup-box">
+      <i id="en-gallery-close" class="fas fa-times close-icon" title="Fermer"></i>
+      <h3>Modèles d'exemple</h3>
+      <p class="item-sub">Choisissez un exemple : il s'ouvre dans le formulaire, vous pouvez tout modifier (nom, couleur, modèle, logo, pied de page).</p>
+      <div id="en-gallery-list" class="form-stack"></div>
+    </div>
+  </div>
+</div>

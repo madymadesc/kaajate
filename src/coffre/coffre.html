@@ -1,0 +1,52 @@
+<header class="app-header">
+  <div id="btn-retour" class="menu-toggle"><i class="fas fa-arrow-left retour-icon" title="Retour"></i></div>
+  <h1 class="app-title">Coffre</h1>
+</header>
+<div class="app-container">
+  <div id="cf-lock" class="panel hidden">
+    <h3><i class="fas fa-lock"></i> Coffre verrouillé</h3>
+    <p>Entrez votre code pour continuer.</p>
+    <input id="cf-code" class="input pin" type="password" inputmode="numeric" maxlength="6" placeholder="••••" />
+    <button id="cf-unlock" class="button"><i class="fas fa-unlock"></i> Déverrouiller</button>
+  </div>
+
+  <div id="cf-main" class="hidden">
+    <div class="summary">
+      <div class="summary-label">Solde du coffre</div>
+      <div class="summary-value" id="cf-balance">0 FCFA</div>
+      <i id="cf-pin-btn" class="fas fa-key add-icon" title="Code de verrouillage"></i>
+    </div>
+    <div class="stat-row">
+      <div class="stat in"><i class="fas fa-arrow-down"></i><span>Entrées</span><b id="cf-in-total">0</b></div>
+      <div class="stat out"><i class="fas fa-arrow-up"></i><span>Sorties</span><b id="cf-out-total">0</b></div>
+    </div>
+    <div class="toolbar">
+      <button id="cf-in" class="button"><i class="fas fa-plus"></i> Entrée</button>
+      <button id="cf-out" class="button-outline"><i class="fas fa-minus"></i> Sortie</button>
+    </div>
+    <input type="text" id="cf-search" class="input" placeholder="Rechercher un mouvement…" />
+    <div id="cf-list" class="list"></div>
+  </div>
+
+  <div id="cf-form" class="popup hidden">
+    <div class="popup-box">
+      <i id="cf-close" class="fas fa-times close-icon" title="Fermer"></i>
+      <h3 id="cf-form-title">Mouvement</h3>
+      <input id="cf-amount" class="input" type="number" min="1" step="1" inputmode="numeric" placeholder="Montant (FCFA) *" />
+      <input id="cf-label" class="input" type="text" placeholder="Motif *" />
+      <input id="cf-date" class="input" type="date" />
+      <button id="cf-save" class="button"><i class="fas fa-save"></i> Enregistrer</button>
+    </div>
+  </div>
+
+  <div id="cf-pin" class="popup hidden">
+    <div class="popup-box">
+      <i id="cf-pin-close" class="fas fa-times close-icon" title="Fermer"></i>
+      <h3>Code de verrouillage</h3>
+      <p class="item-sub">Un code de 4 à 6 chiffres demandé à chaque ouverture du coffre. C'est un verrou léger, propre à cet appareil.</p>
+      <input id="cf-new-pin" class="input pin" type="password" inputmode="numeric" maxlength="6" placeholder="Nouveau code" />
+      <button id="cf-pin-save" class="button"><i class="fas fa-save"></i> Enregistrer le code</button>
+      <button id="cf-pin-remove" class="button-danger hidden"><i class="fas fa-unlock"></i> Retirer le code</button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,23 @@
+<header class="app-header">
+  <div id="btn-retour" class="menu-toggle"><i class="fas fa-arrow-left retour-icon" title="Retour"></i></div>
+  <h1 class="app-title" id="rr-title">Reçu rapide</h1>
+</header>
+<div class="app-container">
+  <div class="panel">
+    <div class="field">
+      <label for="rr-entete">En-tête et pied de page</label>
+      <select id="rr-entete" class="input"></select>
+    </div>
+    <div id="rr-quick" class="field hidden">
+      <label for="rr-quick-text">Saisie rapide : collez le texte reçu</label>
+      <textarea id="rr-quick-text" class="input" rows="4" placeholder="Collez ici le texte du reçu (n'importe quel format)"></textarea>
+      <button id="rr-quick-btn" type="button" class="button-outline"><i class="fas fa-magic"></i> Remplir automatiquement</button>
+    </div>
+    <div id="rr-fields" class="form-stack"></div>
+    <div class="field"><label for="rr-date">Date</label><input id="rr-date" class="input" type="date" /></div>
+    <div id="rr-totals" class="doc-totals"></div>
+    <button id="rr-save" class="button"><i class="fas fa-print"></i> Enregistrer et imprimer</button>
+  </div>
+  <a href="#recu" class="button-outline see-all"><i class="fas fa-list"></i> Voir tous les reçus</a>
+  <p class="item-sub center">Les reçus créés ici sont enregistrés dans le service Reçu.</p>
+</div>
