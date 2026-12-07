@@ -20,6 +20,11 @@ jobs:
         run: |
           npx cap add android || true
           npx cap sync android
+      - name: Add Camera and Storage Permissions
+        run: |
+          MANIFEST=android/app/src/main/AndroidManifest.xml
+          grep -q "android.permission.CAMERA" $MANIFEST || sed -i 's|<application|<uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />\n    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="32" />\n    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />\n    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />\n    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <application|' $MANIFEST
+          cat $MANIFEST
       - name: Build APK
         run: |
           cd android
