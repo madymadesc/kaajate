@@ -1,10 +1,10 @@
-import { toast, confirmation, escapeHtml, formatNumber, todayStr, getDocSettings, navigateTo } from "../utils/utils.js";
-import { dbAll, dbPut, dbDelete, dbGet } from "../utils/db.js";
-import { TYPES, EXTRA_LINES, signedExtra, nextReference, getEntetes, getDefaultEntete, computeTotals, normalizeDoc } from "./docdata.js";
+// Reçu, Facture, Devis : formulaire d'ajout direct ; l'historique se consulte dans « Opérations »
+import { toast, escapeHtml, formatNumber, todayStr, getDocSettings, navigateTo } from "../utils/utils.js";
+import { dbAll, dbPut, dbGet } from "../utils/db.js";
+import { takePending } from "../utils/pending.js";
+import { TYPES, EXTRA_LINES, signedExtra, nextReference, getEntetes, getDefaultEntete, computeTotals, normalizeDoc, convertToInvoice } from "./docdata.js";
 import { GROUPS, renderGroupFields, readGroupValues, validateGroup, groupTotal, buildGroupDoc, quickFillFields } from "./recu-groups.js";
 import { PrintPreview } from "./print.js";
-import { enableSwipe } from "../utils/swipe.js";
-import { paged, renderMore } from "../utils/more.js";
 
 const $ = (id) => document.getElementById(id);
 const CUR = "FCFA";
@@ -13,77 +13,28 @@ export class DocumentsModule {
     constructor(type) {
         this.type = type;
         this.cfg = TYPES[type];
-        this.editing = null;      // document en cours de modification
-        this.filter = "";
-        this.docs = [];
-        this.entetes = [];
+        this.editing = null;
         this.preview = new PrintPreview();
-        this.onPulled = () => this.renderList();
-        $("doc-title").textContent = this.cfg.title;
+        $("doc-title").textContent = this.cfg.one;
+        $("doc-hint").textContent = `Les ${this.cfg.title.toLowerCase()} enregistrés se retrouvent dans « Opérations ».`;
         this.setupEvents();
-        this.renderList();
-        window.addEventListener("kaajate:pulled", this.onPulled);
+        const p = takePending("documents");
+        if (p) dbGet("documents", p.id).then(d => (d && d.type === type ? this.openForm(d.id) : this.openForm(null))); else this.openForm(null);
     }
     destroy() {
-        window.removeEventListener("kaajate:pulled", this.onPulled);
         const modal = document.getElementById("print-modal");
         if (modal) modal.remove();
     }
 
-    /* ---------------- Liste ---------------- */
-    async renderList() {
-        const list = $("doc-list");
-        if (!list) return;
-        this.entetes = await getEntetes();
-        this.docs = (await dbAll("documents")).filter(d => d.type === this.type).map(normalizeDoc).sort((a, b) => b.createdAt - a.createdAt);
-        $("doc-count").textContent = `${this.docs.length} ${this.cfg.title.toLowerCase()} · total`;
-        $("doc-total").textContent = formatNumber(this.docs.reduce((s, d) => s + (d.totalTTC || 0), 0)) + " " + CUR;
-
-        const f = this.filter.toLowerCase();
-        const found = this.docs.filter(d => [d.client, d.reference, d.typeRecu].some(x => (x || "").toLowerCase().includes(f)));
-        const shown = paged(this, found, this.type + "|" + this.filter);
-
-        list.innerHTML = shown.length ? "" : `<div class="empty-state">${f ? "Aucun résultat." : `Aucun ${this.cfg.one.toLowerCase()} enregistré.<br/>Touchez + pour commencer.`}</div>`;
-        shown.forEach(d => {
-            const entete = this.entetes.find(e => e.id === d.enteteId);
-            const tvaBadge = d.type === "recu" ? "" : d.tvaEnabled !== false && d.tvaRate ? `<span class="badge">TVA ${d.tvaRate}%</span>` : `<span class="badge badge-warn">HT</span>`;
-            const item = document.createElement("div");
-            item.className = "item doc-card";
-            item.dataset.id = d.id;
-            item.innerHTML = `
-              <div class="item-main">
-                <div class="item-title">${escapeHtml(d.client)}</div>
-                <div class="item-sub">${escapeHtml(d.reference)}</div>
-                <div class="item-sub">${d.date ? new Date(d.date + "T00:00:00").toLocaleDateString("fr-FR") : ""} · ${(d.articles || []).length} article(s)${entete ? " · " + escapeHtml(entete.nom) : ""}</div>
-                <div class="item-sub">${d.typeRecu ? `<span class="badge"><i class="fas fa-tag"></i> ${escapeHtml(d.typeRecu)}</span> ` : ""}${tvaBadge}
-                  ${d.codeCredit ? `<span class="badge"><i class="fas fa-key"></i> ${escapeHtml(d.codeCredit)}</span>` : ""}</div>
-                <div class="item-right">${formatNumber(d.totalTTC)} ${CUR}</div>
-              </div>`;
-            list.appendChild(item);
-        });
-        renderMore(this, list, found.length, () => this.renderList());
-    }
-
     setupEvents() {
-        enableSwipe($("doc-list"), {
-            item: ".doc-card",
-            onTap: (el) => this.openPreview(el.dataset.id),
-            onEdit: (el) => this.openForm(el.dataset.id),
-            onDelete: (el) => this.remove(el.dataset.id)
-        });
-        $("doc-search").addEventListener("input", (e) => { this.filter = e.target.value; this.renderList(); });
-        $("doc-add").addEventListener("click", () => this.openForm(null));
-        $("doc-form-close").addEventListener("click", () => $("doc-form").classList.add("hidden"));
         $("f-save").addEventListener("click", () => this.save());
         $("f-sig").addEventListener("change", () => $("f-sig-fields").classList.toggle("hidden", !$("f-sig").checked));
-
         $("f-group").addEventListener("change", () => this.onGroupChange());
         $("f-quick-btn").addEventListener("click", () => this.quickFill());
-        $("f-add-article").addEventListener("click", () => { this.addArticle(); });
+        $("f-add-article").addEventListener("click", () => this.addArticle());
         $("f-add-extra").addEventListener("click", () => this.addExtra({ type: $("f-extra-type").value, montant: 0 }));
         $("f-tva").addEventListener("change", () => this.refreshTotals());
         $("f-extra-type").innerHTML = Object.entries(EXTRA_LINES).map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
-
         $("doc-form").addEventListener("input", () => this.refreshTotals());
         $("doc-form").addEventListener("click", (e) => {
             const rm = e.target.closest("[data-rm]");
@@ -91,7 +42,7 @@ export class DocumentsModule {
         });
     }
 
-    /* ---------------- Formulaire ---------------- */
+    /* ---------------- Articles et lignes ---------------- */
     articleRow(a) {
         const row = document.createElement("div");
         row.className = "doc-line";
@@ -115,7 +66,6 @@ export class DocumentsModule {
         row.querySelector(".e-amount").value = l.montant ? (["remise", "ristourne"].includes(l.type) ? Math.abs(l.montant) : l.montant) : "";
         $("f-extras").appendChild(row);
     }
-
     readArticles() {
         return Array.from($("f-articles").querySelectorAll(".doc-line")).map(r => ({
             description: r.querySelector(".a-desc").value.trim(),
@@ -130,7 +80,6 @@ export class DocumentsModule {
         }).filter(l => l.montant !== 0);
     }
 
-    groupKey() { return this.type === "recu" ? $("f-group").value : "standard"; }
     isStandard() { return this.type !== "recu" || $("f-group").value === "defaut"; }
 
     onGroupChange(values) {
@@ -174,8 +123,10 @@ export class DocumentsModule {
         this.refreshTotals();
     }
 
+    /* ---------------- Formulaire ---------------- */
     async openForm(id) {
-        const doc = id ? normalizeDoc(await dbGet("documents", id)) : null;
+        const raw = id ? await dbGet("documents", id) : null;
+        const doc = raw ? normalizeDoc(raw) : null;
         if (doc && doc.groupe === "peinture") { sessionStorage.setItem("editPeinture", id); navigateTo("devispeinture"); return; }
         this.editing = doc;
         $("doc-form-title").textContent = doc ? `Modifier ${doc.reference}` : `Nouveau ${this.cfg.one.toLowerCase()}`;
@@ -189,7 +140,7 @@ export class DocumentsModule {
 
         $("f-group-wrap").classList.toggle("hidden", this.type !== "recu");
         if (this.type === "recu") {
-            $("f-group").innerHTML = `<option value="">Sélectionner un type…</option>` +
+            $("f-group").innerHTML = `<option value="">Sélectionner un type...</option>` +
                 Object.entries(GROUPS).map(([k, g]) => `<option value="${k}">${g.label}</option>`).join("");
             $("f-group").value = doc ? doc.groupe || "defaut" : "";
         }
@@ -210,18 +161,14 @@ export class DocumentsModule {
         if (doc && this.isStandard()) {
             (doc.articles.length ? doc.articles : [null]).forEach(a => this.addArticle(a));
             (doc.extraLines || []).forEach(l => this.addExtra(l));
-        } else {
-            this.addArticle();
-        }
+        } else this.addArticle();
         this.onGroupChange(doc && !this.isStandard() ? Object.assign({}, doc, { montant: doc.groupe === "energie" || doc.groupe === "tv" ? doc.totalHT : doc.totalTTC }) : undefined);
-        $("doc-form").classList.remove("hidden");
     }
 
     async save() {
         const date = $("f-date").value || todayStr();
         const rate = getDocSettings().tvaRate;
         let partial;
-
         if (this.type === "recu" && !$("f-group").value) { toast("Choisissez un type de reçu", 3000, "error"); return; }
 
         if (this.type === "recu" && !this.isStandard()) {
@@ -250,39 +197,16 @@ export class DocumentsModule {
             type: this.type, date, enteteId: $("f-entete").value || "", signatures,
             reference: existing ? existing.reference : await nextReference(this.type)
         }));
-        $("doc-form").classList.add("hidden");
-        toast(existing ? "Document modifié" : "Document enregistré", 2500, "success");
-        await this.renderList();
-        this.openPreview(doc.id);
+        if (existing) { toast("Document modifié", 2500, "success"); history.back(); return; }
+        toast("Document enregistré", 2500, "success");
+        await this.openPreview(doc.id);
+        this.openForm(null);   // prêt pour le suivant
     }
 
-    remove(id) {
-        confirmation(`Supprimer ce ${this.cfg.one.toLowerCase()} ?`, async () => {
-            await dbDelete("documents", id);
-            toast("Document supprimé", 2500, "info");
-            this.renderList();
-        });
-    }
-
-    /* ---------------- Aperçu, conversion ---------------- */
     async openPreview(id) {
         const doc = await dbGet("documents", id);
-        if (!doc) return;
         const entete = doc.enteteId ? await dbGet("entetes", doc.enteteId) : null;
         this.preview.open(normalizeDoc(doc), entete && !entete.deleted ? entete : null,
-            this.type === "devis" ? { onConvert: () => this.convertToInvoice(id) } : {});
-    }
-
-    async convertToInvoice(id) {
-        const d = normalizeDoc(await dbGet("documents", id));
-        const copy = Object.assign({}, d, { type: "facture", reference: await nextReference("facture"), date: todayStr() });
-        delete copy.id; delete copy.createdAt; delete copy.updatedAt; delete copy.deleted;
-        if (copy.groupe === "peinture") {   // la facture reprend les lignes du devis peinture, présentées en format standard
-            copy.articles = copy.articles.map(a => a.unite ? Object.assign({}, a, { description: `${a.description} (${a.unite})` }) : a);
-            delete copy.peinture;
-            copy.groupe = undefined;
-        }
-        await dbPut("documents", copy);
-        toast(`Facture ${copy.reference} créée`, 3000, "success");
+            this.type === "devis" ? { onConvert: async () => toast(`Facture ${await convertToInvoice(id)} créée`, 3000, "success") } : {});
     }
 }

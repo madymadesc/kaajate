@@ -4,6 +4,7 @@ import { enableSwipe } from "../utils/swipe.js";
 import { askText } from "../utils/detail.js";
 import { paged, renderMore } from "../utils/more.js";
 import { paidOf, remainingOf } from "./dettes.js";
+import { takePending } from "../utils/pending.js";
 
 const $ = (id) => document.getElementById(id);
 const pct = (paid, total) => (total > 0 ? Math.min(100, Math.round(paid * 100 / total)) : 0);
@@ -21,6 +22,13 @@ export class ImpayesModule {
         this.setupEvents();
         this.refresh();
         window.addEventListener("kaajate:pulled", this.onPulled);
+        const p = takePending("impayes");
+        if (p) dbGet("impayes", p.id).then(async (l) => {
+            if (!l) return;
+            this.selected = l.client;
+            await this.refresh();
+            if (p.mode === "line") this.openLine(l.id); else this.openForm(l);
+        });
     }
     destroy() { window.removeEventListener("kaajate:pulled", this.onPulled); }
 
@@ -200,7 +208,7 @@ export class ImpayesModule {
             const part = Math.min(left, remainingOf(line));
             if (part <= 0) continue;
             const payment = { id: uid(), amount: part, date, note, at: Date.now() };
-            if (toCa) payment.caId = (await dbPut("ca", { label: `Paiement impayé : ${line.client}`, amount: part, date })).id;
+            if (toCa) payment.caId = (await dbPut("ca", { label: `Paiement impayé : ${line.client}`, amount: part, date, category: "Encaissement", source: "paiement" })).id;
             await dbPut("impayes", Object.assign({}, line, { payments: (line.payments || []).concat(payment) }));
             left -= part;
         }

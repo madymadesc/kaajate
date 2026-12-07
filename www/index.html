@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0f766e" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="icon" href="assets/icon/icon-192.png" />
+  <link rel="icon" type="image/png" href="assets/icon/favicon-48.png" />
+  <link rel="apple-touch-icon" href="assets/icon/apple-touch-icon.png" />
   <title>KaaJate</title>
 
   <!-- Applique le thème avant l'affichage (évite le flash blanc) -->
@@ -24,10 +25,9 @@
   <link rel="stylesheet" href="assets/styles/modules.css" />
 </head>
 <body>
-  <div id="loader" class="preloader hidden"><div class="spinner"></div></div>
+  <div id="loader" class="preloader hidden"><img class="loader-logo" src="assets/icon/logo.svg" alt="" /></div>
   <div id="app"></div>
 
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script type="module" src="main.js"></script>
   <script>
     if ("serviceWorker" in navigator) {

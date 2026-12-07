@@ -3,18 +3,21 @@ import { dbGet, dbPut } from "./db.js";
 
 export const SERVICES = [
     { route: "vente", label: "Vente", icon: "fa-cash-register" },
+    { route: "operations", label: "Opérations", icon: "fa-history" },
+    { route: "impayes", label: "Impayés", icon: "fa-money-bill-wave" },
+    { route: "epargne", label: "Épargne", icon: "fa-piggy-bank" },
     { route: "produits", label: "Produits", icon: "fa-box-open" },
     { route: "contact", label: "Contact", icon: "fa-address-book" },
     { route: "recu", label: "Reçu", icon: "fa-receipt" },
-    { route: "devispeinture", label: "Devis peinture", icon: "fa-paint-roller" },
-    { route: "isago", label: "Reçu ISAGO", icon: "fa-bolt" },
-    { route: "energie", label: "Reçu EDM / SOMAGEP", icon: "fa-lightbulb" },
+    { route: "devispeinture", label: "Devis peinture", short: "Peinture", icon: "fa-paint-roller" },
+    { route: "isago", label: "Reçu ISAGO", short: "ISAGO", icon: "fa-bolt" },
+    { route: "energie", label: "Reçu EDM / SOMAGEP", short: "EDM", icon: "fa-lightbulb" },
     { route: "facture", label: "Facture", icon: "fa-file-invoice-dollar" },
     { route: "devis", label: "Devis", icon: "fa-file-signature" },
-    { route: "entetes", label: "En-têtes & pieds de page", icon: "fa-heading" },
+    { route: "entetes", label: "En-têtes & pieds de page", short: "En-têtes", icon: "fa-heading" },
     { route: "coffre", label: "Coffre", icon: "fa-lock" },
     { route: "registre", label: "Registre", icon: "fa-book" },
-    { route: "ca", label: "Chiffre d'affaires", icon: "fa-chart-line" },
+    { route: "ca", label: "Chiffre d'affaires", short: "CA", icon: "fa-chart-line" },
     { route: "rappel", label: "Rappels", icon: "fa-bell" }
 ];
 export const DEFAULT_FAVORITES = ["vente", "produits", "recu", "facture", "devis", "contact"];

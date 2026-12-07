@@ -116,3 +116,9 @@ a { color: var(--primary); text-decoration: none; }
 .forgot-link { text-align: center; font-size: .9rem; }
 .login-note { font-size: .78rem; color: var(--muted); text-align: center; }
 .login-footer { text-align: center; margin-top: 16px; color: rgba(255, 255, 255, .85); font-size: .8rem; }
+
+/* ===== Logo ===== */
+.login-logo { display: block; width: 84px; height: 106px; margin: -6px auto 0; filter: drop-shadow(0 6px 10px rgba(5, 20, 80, .25)); }
+.loader-logo { width: 96px; height: 122px; animation: logo-pulse 1.2s ease-in-out infinite; }
+@keyframes logo-pulse { 50% { transform: scale(1.08); opacity: .8; } }
+.header-logo { width: 26px; height: 33px; margin-left: 2px; }

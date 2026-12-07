@@ -1,13 +1,14 @@
 import { getAuth, signOut, syncNow, syncStatusText } from "../utils/sync.js";
-import { toast, confirmation, navigateTo, escapeHtml, formatNumber } from "../utils/utils.js";
+import { toast, confirmation, navigateTo } from "../utils/utils.js";
 import { SERVICES, cardHtml, getFavorites, setFavorites } from "../utils/services.js";
-import { getRecentOperations, whenLabel } from "./recent.js";
+import { getOperations, opItemHtml, enableOpGestures } from "../operations/ops.js";
 export class HomeModule {
     constructor() {
         this.onSync = (e) => this.setStatus(e.detail);
         this.onPulled = () => { this.renderFavorites(); this.renderRecent(); };
         this.bindMenuToggle();
         this.bindFavorites();
+        enableOpGestures(document.getElementById("recent-list"), (el) => this.recent && this.recent.get(el.dataset.key), () => this.renderRecent());
         window.addEventListener("kaajate:pulled", this.onPulled);
         this.renderFavorites();
         this.renderRecent();
@@ -95,20 +96,15 @@ export class HomeModule {
     async renderRecent() {
         const list = document.getElementById("recent-list");
         if (!list) return;
-        const ops = await getRecentOperations(5);
+        const ops = (await getOperations()).slice(0, 5);
+        this.recent = new Map();
         list.innerHTML = ops.length ? "" : `<div class="empty-state">Aucune opération pour le moment.</div>`;
-        ops.forEach(o => {
-            const sign = o.kind === "in" ? "+" : o.kind === "out" ? "−" : "";
+        ops.forEach(op => {
+            this.recent.set(op.key, op);
             const item = document.createElement("div");
             item.className = "item";
-            item.dataset.page = o.route;
-            item.innerHTML = `
-              <div class="op-icon ${o.kind}"><i class="fas ${o.icon}"></i></div>
-              <div class="item-main">
-                <div class="item-title">${escapeHtml(o.title)}</div>
-                <div class="item-sub">${escapeHtml(o.sub)} · ${whenLabel(o.at)}</div>
-              </div>
-              <div class="item-right ${o.kind}">${sign}${formatNumber(o.amount)}</div>`;
+            item.dataset.key = op.key;
+            item.innerHTML = opItemHtml(op, true);
             list.appendChild(item);
         });
     }

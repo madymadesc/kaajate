@@ -1,6 +1,7 @@
 import { toast, confirmation, escapeHtml, formatNumber, todayStr, hashText } from "../utils/utils.js";
 import { dbAll, dbPut, dbDelete, dbGet } from "../utils/db.js";
 import { enableSwipe } from "../utils/swipe.js";
+import { takePending } from "../utils/pending.js";
 import { openDetail } from "../utils/detail.js";
 import { paged, renderMore } from "../utils/more.js";
 
@@ -16,6 +17,8 @@ export class CoffreModule {
         this.setupEvents();
         this.refreshLock();
         window.addEventListener("kaajate:pulled", this.onPulled);
+        const p = takePending("coffre");
+        if (p && this.unlocked) this.openForm(null, p.id);
     }
     destroy() { window.removeEventListener("kaajate:pulled", this.onPulled); } // le coffre se reverrouille en quittant la page
 

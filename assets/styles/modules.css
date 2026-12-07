@@ -402,3 +402,27 @@ body { overflow-x: hidden; }
 .pt-table .num, .pt-table tfoot td:last-child { white-space: nowrap; }
 .format-A6 .pt-table, .format-T80 .pt-table, .format-T58 .pt-table { font-size: .95em; }
 .format-T80 .pt-body, .format-T58 .pt-body { padding: 0 2%; }
+
+/* ===== Opérations : séparateurs de date et filtres ===== */
+.day-head { position: sticky; top: calc(64px + env(safe-area-inset-top, 0px)); z-index: 5; padding: 8px 4px 4px; font-size: .78rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); background: var(--bg); }
+.filters { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+.see-more { font-size: .85rem; font-weight: 700; }
+
+/* ===== Statistiques du CA ===== */
+.kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.kpi { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; align-items: center; padding: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); box-shadow: var(--shadow-sm); }
+.kpi i { grid-row: span 3; width: 38px; height: 38px; display: grid; place-items: center; color: var(--primary); background: var(--primary-soft); border-radius: 12px; }
+.kpi span { font-size: .74rem; color: var(--muted); }
+.kpi b { font-size: 1.1rem; }
+.kpi small { font-size: .72rem; color: var(--muted); }
+.chart-scroll { overflow-x: auto; }
+.chart-scroll svg { display: block; max-width: none; }
+.hbar { margin-bottom: 10px; }
+.hbar-row { display: flex; justify-content: space-between; gap: 10px; font-size: .9rem; }
+.hbar-row small { color: var(--muted); font-weight: 400; }
+.panel h3 i { color: var(--primary); margin-right: 4px; }
+
+/* Aperçu de la barre d'onglets (Paramètres) */
+.tab-preview { padding: 12px 6px; background: var(--bg); border-radius: var(--radius-md); }
+.tab-preview .tab-bar { position: static; transform: none; width: 100%; max-width: none; pointer-events: none; }
+.tab-preview .tab-bar[data-style="classic"] { border-radius: 18px; border-bottom: 1px solid var(--border); }

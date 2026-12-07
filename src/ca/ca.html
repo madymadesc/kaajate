@@ -1,41 +1,57 @@
 <header class="app-header">
-  <div id="btn-retour" class="menu-toggle">
-    <i class="fas fa-arrow-left retour-icon" title="Retour"></i>
-  </div>
-  <h1 class="app-title">Chiffre d’Affaires</h1>
+  <div id="btn-retour" class="menu-toggle"><i class="fas fa-arrow-left retour-icon" title="Retour"></i></div>
+  <h1 class="app-title">Chiffre d'affaires</h1>
 </header>
 <div class="app-container">
-  <!-- Résumé -->
-  <div class="ca-summary">
-    <div class="ca-total-label">Total CA</div>
-    <div id="ca-total" class="ca-total-value">0 FCFA</div>
-    <i id="add-ca" class="fas fa-plus-circle ca-add-icon" title="Ajouter une entrée"></i>
+  <div class="summary">
+    <div class="summary-label" id="ca-label">Ce mois</div>
+    <div class="summary-value" id="ca-total">0 FCFA</div>
+    <div class="summary-sub" id="ca-trend"></div>
+    <i id="add-ca" class="fas fa-plus-circle add-icon" title="Nouvelle entrée"></i>
   </div>
-  
-  <!-- Liste -->
-  <h2 class="ca-section-title"> Entrées récentes</h2>
-  <div class="ca-filters">
-  <select id="ca-filter" class="input">
-    <option value="all">Toutes les entrées</option>
-    <option value="day">Aujourd’hui</option>
-    <option value="week">Cette semaine</option>
-    <option value="month">Ce mois</option>
-  </select>
-</div>
-  <div class="ca-chart-container">
-  <canvas id="ca-chart"></canvas>
-</div>
 
-  <div id="ca-list" class="ca-list"></div>
-  
-  <!-- Popup -->
+  <div id="ca-periods" class="chips">
+    <button class="chip" data-p="today">Aujourd'hui</button>
+    <button class="chip" data-p="week">7 jours</button>
+    <button class="chip active" data-p="month">Ce mois</button>
+    <button class="chip" data-p="year">Cette année</button>
+    <button class="chip" data-p="all">Tout</button>
+    <button class="chip" data-p="custom">Personnalisé</button>
+  </div>
+  <div id="ca-custom" class="date-range hidden">
+    <div class="field"><label for="ca-from">Du</label><input id="ca-from" class="input" type="date" /></div>
+    <div class="field"><label for="ca-to">Au</label><input id="ca-to" class="input" type="date" /></div>
+  </div>
+
+  <div class="tabs" id="ca-tabs">
+    <button class="tab active" data-tab="liste"><i class="fas fa-list"></i> Liste</button>
+    <button class="tab" data-tab="stats"><i class="fas fa-chart-pie"></i> Statistiques</button>
+  </div>
+
+  <section id="ca-liste">
+    <input type="text" id="ca-search" class="input" placeholder="Rechercher une entrée..." />
+    <div id="ca-list" class="list"></div>
+  </section>
+
+  <section id="ca-stats" class="hidden">
+    <div id="ca-kpis" class="kpi-grid"></div>
+    <div class="panel"><h3><i class="fas fa-chart-bar"></i> <span id="ca-chart-title">Évolution</span></h3><div id="ca-chart"></div></div>
+    <div class="panel"><h3><i class="fas fa-layer-group"></i> Origine du chiffre d'affaires</h3><div id="ca-sources"></div></div>
+    <div class="panel"><h3><i class="fas fa-tags"></i> Par catégorie</h3><div id="ca-cats"></div></div>
+    <div class="panel"><h3><i class="fas fa-calendar-week"></i> Par jour de la semaine</h3><div id="ca-weekday"></div></div>
+    <div class="panel"><h3><i class="fas fa-user-check"></i> Meilleurs clients</h3><div id="ca-clients"></div></div>
+    <div class="panel"><h3><i class="fas fa-box-open"></i> Produits les plus vendus</h3><div id="ca-produits"></div></div>
+  </section>
+
   <div id="ca-popup" class="popup hidden">
     <div class="popup-box">
       <i id="close-ca-popup" class="fas fa-times close-icon" title="Fermer"></i>
-      <h3 class="popup-title">Entrée CA</h3>
-      <input type="text" id="ca-label" placeholder="Libellé" class="input" />
-      <input type="number" id="ca-amount" placeholder="Montant (FCFA)" class="input" />
-      <button class="button" id="save-ca">Enregistrer</button>
+      <h3 id="ca-form-title">Nouvelle entrée</h3>
+      <div class="field"><label for="ca-label-input">Libellé *</label><input id="ca-label-input" class="input" type="text" placeholder="Ex : Vente comptoir" /></div>
+      <div class="field"><label for="ca-amount">Montant (FCFA) *</label><input id="ca-amount" class="input" type="number" min="1" step="1" inputmode="numeric" /></div>
+      <div class="field"><label for="ca-date">Date</label><input id="ca-date" class="input" type="date" /></div>
+      <div class="field"><label for="ca-category">Catégorie</label><select id="ca-category" class="input"></select></div>
+      <button id="save-ca" class="button"><i class="fas fa-save"></i> Enregistrer</button>
     </div>
   </div>
 </div>

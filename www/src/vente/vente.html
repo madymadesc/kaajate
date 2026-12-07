@@ -1,52 +1,33 @@
 <header class="app-header">
-  <h1 class="app-title">Ventes</h1>
+  <div id="btn-retour" class="menu-toggle"><i class="fas fa-arrow-left retour-icon" title="Retour"></i></div>
+  <h1 class="app-title">Nouvelle vente</h1>
 </header>
 <div class="app-container">
-  <div class="summary">
-    <div class="summary-label" id="v-label">Ventes du jour</div>
-    <div class="summary-value" id="v-total">0 FCFA</div>
-    <i id="v-add" class="fas fa-plus-circle add-icon" title="Nouvelle vente"></i>
-  </div>
-  <div class="toolbar">
-    <select id="v-period" class="input">
-      <option value="today">Aujourd'hui</option>
-      <option value="week">7 derniers jours</option>
-      <option value="all">Tout</option>
-    </select>
-    <input type="text" id="v-search" class="input" placeholder="Client, numéro…" />
-  </div>
-  <div id="v-list" class="list"></div>
-
-  <!-- Nouvelle vente -->
-  <div id="v-form" class="popup hidden">
-    <div class="popup-box">
-      <i id="v-close" class="fas fa-times close-icon" title="Fermer"></i>
-      <h3>Nouvelle vente</h3>
-      <input id="v-client" class="input" type="text" list="v-clients" placeholder="Client (facultatif)" />
-      <datalist id="v-clients"></datalist>
-      <div class="scan-row">
-        <input id="v-find" class="input" type="text" placeholder="Chercher un produit ou un code" />
-        <button id="v-scan" type="button" class="button"><i class="fas fa-barcode"></i> Scanner</button>
-      </div>
-      <div id="v-results" class="list compact"></div>
-      <label>Panier</label>
-      <div id="v-cart" class="doc-lines"></div>
-      <button id="v-free" type="button" class="button-outline"><i class="fas fa-plus"></i> Article libre (hors stock)</button>
-      <div class="field"><label for="v-remise">Remise (FCFA)</label><input id="v-remise" class="input" type="number" min="0" step="1" inputmode="numeric" placeholder="0" /></div>
-      <div class="field"><label for="v-pay">Paiement</label>
-        <select id="v-pay" class="input">
-          <option value="especes">Espèces</option>
-          <option value="mobile">Mobile Money</option>
-          <option value="credit">À crédit (impayé)</option>
-        </select>
-      </div>
-      <label id="v-coffre-row" class="switch-row"><span>Verser l'argent au coffre</span><input id="v-coffre" type="checkbox" /></label>
-      <div class="doc-total"><span>Total</span><span id="v-sum">0 FCFA</span></div>
-      <button id="v-save" class="button"><i class="fas fa-check"></i> Valider la vente</button>
+  <div class="panel">
+    <div class="field"><label for="v-client">Client (facultatif)</label><input id="v-client" class="input" type="text" list="v-clients" placeholder="Client de passage" />
+      <datalist id="v-clients"></datalist></div>
+    <div class="scan-row">
+      <input id="v-find" class="input" type="text" placeholder="Chercher un produit ou un code" />
+      <button id="v-scan" type="button" class="button"><i class="fas fa-barcode"></i> Scanner</button>
     </div>
+    <div id="v-results" class="list compact"></div>
+    <label>Panier</label>
+    <div id="v-cart" class="doc-lines"></div>
+    <button id="v-free" type="button" class="button-outline"><i class="fas fa-plus"></i> Article libre (hors stock)</button>
+    <div class="field"><label for="v-remise">Remise (FCFA)</label><input id="v-remise" class="input" type="number" min="0" step="1" inputmode="numeric" placeholder="0" /></div>
+    <div class="field"><label for="v-pay">Paiement</label>
+      <select id="v-pay" class="input">
+        <option value="especes">Espèces</option>
+        <option value="mobile">Mobile Money</option>
+        <option value="credit">À crédit (impayé)</option>
+      </select>
+    </div>
+    <label id="v-coffre-row" class="switch-row"><span>Verser l'argent au coffre</span><input id="v-coffre" type="checkbox" /></label>
+    <div class="doc-total"><span>Total</span><span id="v-sum">0 FCFA</span></div>
+    <button id="v-save" class="button"><i class="fas fa-check"></i> Valider la vente</button>
   </div>
+  <a href="#operations" class="button-outline see-all"><i class="fas fa-history"></i> Voir l'historique des opérations</a>
 
-  <!-- Détail -->
   <div id="v-view" class="popup hidden">
     <div class="popup-box">
       <i id="v-view-close" class="fas fa-times close-icon" title="Fermer"></i>
