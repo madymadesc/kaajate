@@ -1,0 +1,80 @@
+<header class="app-header">
+  <div id="btn-retour" class="menu-toggle"><i class="fas fa-arrow-left retour-icon" title="Retour"></i></div>
+  <h1 class="app-title">Paramètres</h1>
+</header>
+<div class="app-container">
+  <div class="panel">
+    <h3><i class="fas fa-palette"></i> Apparence</h3>
+    <div class="field"><label for="theme-select">Mode</label>
+      <select id="theme-select" class="input">
+        <option value="auto">Automatique (selon le téléphone)</option>
+        <option value="light">Clair</option>
+        <option value="dark">Sombre</option>
+      </select>
+    </div>
+    <div class="field"><label>Couleur de l'application</label><div id="swatches" class="swatches"></div></div>
+    <div class="field"><label>Style des cartes (menu et favoris)</label><div id="card-styles" class="choices"></div></div>
+    <div class="field"><label>Aperçu</label><div id="preview-grid" class="card-grid"></div></div>
+  </div>
+
+  <div class="panel">
+    <h3><i class="fas fa-file-invoice"></i> Documents</h3>
+    <p>Réglages des reçus, factures et devis.</p>
+    <div class="field"><label for="ds-sigle">Sigle des références (ex : CSC.140126.1030.F01)</label><input id="ds-sigle" class="input" type="text" maxlength="6" /></div>
+    <div class="field"><label for="ds-tva">Taux de TVA (%)</label><input id="ds-tva" class="input" type="number" min="0" max="100" step="0.5" inputmode="decimal" /></div>
+    <div class="field"><label for="ds-per">Éléments affichés par page (puis « Voir plus »)</label><input id="ds-per" class="input" type="number" min="5" max="100" step="5" inputmode="numeric" /></div>
+    <button id="ds-save" class="button"><i class="fas fa-save"></i> Enregistrer</button>
+  </div>
+
+  <div class="panel">
+    <h3><i class="fas fa-bell"></i> Notifications</h3>
+    <p>Choisissez ce qui apparaît dans la cloche en haut à droite.</p>
+    <label class="switch-row"><span>Rappels à venir ou en retard</span><input id="np-rappels" type="checkbox" /></label>
+    <label class="switch-row"><span>Stock faible ou rupture</span><input id="np-stock" type="checkbox" /></label>
+    <label class="switch-row"><span>Impayés de plus de 30 jours</span><input id="np-impayes" type="checkbox" /></label>
+    <label class="switch-row"><span>Alertes sur le téléphone (application ouverte)</span><input id="np-push" type="checkbox" /></label>
+  </div>
+
+  <div class="panel">
+    <h3><i class="fas fa-shield-alt"></i> Sécurité</h3>
+    <p id="lock-info"></p>
+    <label class="switch-row"><span>Verrouiller l'application</span><input id="lock-enable" type="checkbox" /></label>
+    <div id="lock-options" class="form-stack hidden">
+      <p class="item-sub">Activez une méthode ou les deux : si l'une ne fonctionne pas, vous utilisez l'autre pour entrer.</p>
+      <label class="switch-row" id="lock-device-row"><span><i class="fas fa-fingerprint"></i> Empreinte, visage ou code du téléphone</span><input id="lock-device" type="checkbox" /></label>
+      <label class="switch-row"><span><i class="fas fa-key"></i> Code PIN de l'application</span><input id="lock-pin-on" type="checkbox" /></label>
+      <div id="lock-pin-row" class="field hidden"><label for="lock-pin">Code PIN (4 à 6 chiffres)</label><input id="lock-pin" class="input pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" /></div>
+      <div class="field"><label for="lock-delay">Verrouiller</label>
+        <select id="lock-delay" class="input">
+          <option value="0">Dès que l'application est quittée</option>
+          <option value="1">Après 1 minute d'absence</option>
+          <option value="5">Après 5 minutes d'absence</option>
+          <option value="-1">À l'ouverture seulement</option>
+        </select>
+      </div>
+      <button id="lock-save" class="button"><i class="fas fa-lock"></i> Enregistrer</button>
+      <p class="item-sub">Si vous perdez l'accès, effacez les données du site dans le navigateur (les données non synchronisées seraient perdues).</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3><i class="fas fa-download"></i> Sauvegarde</h3>
+    <p>Exportez vos données dans un fichier, ou restaurez-les depuis une sauvegarde KaaJate ou CSC Print.</p>
+    <button id="export-btn" class="button"><i class="fas fa-download"></i> Exporter mes données</button>
+    <button id="import-btn" class="button-outline"><i class="fas fa-upload"></i> Importer un fichier</button>
+    <input id="import-file" type="file" accept="application/json,.json" class="hidden" />
+  </div>
+
+  <div class="panel">
+    <h3><i class="fas fa-trash-alt"></i> Supprimer des données</h3>
+    <p>Choisissez les services et la période : seuls les éléments datés entre les deux dates seront supprimés.</p>
+    <label class="switch-row"><span><b>Tout sélectionner</b></span><input id="del-all" type="checkbox" /></label>
+    <div id="del-services"></div>
+    <div class="date-range">
+      <div class="field"><label for="del-from">Du *</label><input id="del-from" class="input" type="date" /></div>
+      <div class="field"><label for="del-to">Au *</label><input id="del-to" class="input" type="date" /></div>
+    </div>
+    <p id="del-count" class="item-sub">Sélectionnez au moins un service et une période.</p>
+    <button id="del-btn" class="button-danger"><i class="fas fa-trash-alt"></i> Supprimer</button>
+  </div>
+</div>

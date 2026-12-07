@@ -1,0 +1,41 @@
+<header class="app-header">
+  <div id="btn-retour" class="menu-toggle">
+    <i class="fas fa-arrow-left retour-icon" title="Retour"></i>
+  </div>
+  <h1 class="app-title">Chiffre d’Affaires</h1>
+</header>
+<div class="app-container">
+  <!-- Résumé -->
+  <div class="ca-summary">
+    <div class="ca-total-label">Total CA</div>
+    <div id="ca-total" class="ca-total-value">0 FCFA</div>
+    <i id="add-ca" class="fas fa-plus-circle ca-add-icon" title="Ajouter une entrée"></i>
+  </div>
+  
+  <!-- Liste -->
+  <h2 class="ca-section-title"> Entrées récentes</h2>
+  <div class="ca-filters">
+  <select id="ca-filter" class="input">
+    <option value="all">Toutes les entrées</option>
+    <option value="day">Aujourd’hui</option>
+    <option value="week">Cette semaine</option>
+    <option value="month">Ce mois</option>
+  </select>
+</div>
+  <div class="ca-chart-container">
+  <canvas id="ca-chart"></canvas>
+</div>
+
+  <div id="ca-list" class="ca-list"></div>
+  
+  <!-- Popup -->
+  <div id="ca-popup" class="popup hidden">
+    <div class="popup-box">
+      <i id="close-ca-popup" class="fas fa-times close-icon" title="Fermer"></i>
+      <h3 class="popup-title">Entrée CA</h3>
+      <input type="text" id="ca-label" placeholder="Libellé" class="input" />
+      <input type="number" id="ca-amount" placeholder="Montant (FCFA)" class="input" />
+      <button class="button" id="save-ca">Enregistrer</button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,306 @@
+import { toast, confirmation, applyTheme, todayStr, getDocSettings, setDocSettings } from "../utils/utils.js";
+import { STORES, dbAll, dbPut, dbDelete } from "../utils/db.js";
+import { formatNumber } from "../utils/utils.js";
+import { SERVICES, cardHtml } from "../utils/services.js";
+import { getPrefs, setPrefs } from "../notifications/notifications.js";
+import { getLock, applyLock, disableLock, showLockScreen, deviceLockAvailable } from "../utils/lock.js";
+
+const $ = (id) => document.getElementById(id);
+
+// Services dont on peut supprimer les données (les documents sont séparés par type)
+const DEL_SERVICES = [
+    { id: "clients", label: "Clients", store: "clients" },
+    { id: "masters", label: "Fournisseurs", store: "masters" },
+    { id: "produits", label: "Produits", store: "produits" },
+    { id: "ventes", label: "Ventes", store: "ventes" },
+    { id: "impayes", label: "Impayés", store: "impayes" },
+    { id: "rappels", label: "Rappels", store: "rappels" },
+    { id: "ca", label: "Chiffre d'affaires", store: "ca" },
+    { id: "registre", label: "Registre", store: "registre" },
+    { id: "coffre", label: "Coffre", store: "coffre" },
+    { id: "recu", label: "Reçus", store: "documents", type: "recu" },
+    { id: "facture", label: "Factures", store: "documents", type: "facture" },
+    { id: "devis", label: "Devis", store: "documents", type: "devis" },
+    { id: "entetes", label: "En-têtes et pieds de page", store: "entetes" },
+    { id: "ussd", label: "Codes USSD", store: "ussd" },
+    { id: "services", label: "Service client", store: "services" }
+];
+const two = (n) => String(n).padStart(2, "0");
+/** Date (AAAA-MM-JJ) d'un enregistrement : sa date métier, sinon sa date de création */
+function recordDay(r) {
+    if (typeof r.date === "string" && /^\d{4}-\d{2}-\d{2}/.test(r.date)) return r.date.slice(0, 10);
+    const d = new Date(r.createdAt || 0);
+    return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
+}
+
+// hex = null : couleur d'origine de l'application
+const COLORS = [
+    { name: "Émeraude", hex: null, show: "#0f766e" },
+    { name: "Océan", hex: "#1d4ed8" },
+    { name: "Violet", hex: "#7c3aed" },
+    { name: "Rose", hex: "#be185d" },
+    { name: "Orange", hex: "#c2410c" },
+    { name: "Vert", hex: "#15803d" },
+    { name: "Rouge", hex: "#b91c1c" },
+    { name: "Ardoise", hex: "#475569" }
+];
+const CARD_STYLES = [
+    { id: "grid", label: "Grille", icon: "fa-th-large" },
+    { id: "list", label: "Liste", icon: "fa-list" },
+    { id: "compact", label: "Compact", icon: "fa-border-all" },
+    { id: "color", label: "Coloré", icon: "fa-fill-drip" },
+    { id: "bubble", label: "Bulles", icon: "fa-circle" }
+];
+
+export class SettingsModule {
+    constructor() {
+        $("theme-select").value = localStorage.getItem("theme") || "auto";
+        $("theme-select").addEventListener("change", (e) => {
+            localStorage.setItem("theme", e.target.value);
+            applyTheme();
+        });
+        this.renderColors();
+        this.renderCardStyles();
+        this.bindDocSettings();
+        this.bindNotifications();
+        this.bindLock();
+        $("export-btn").addEventListener("click", () => this.exportData());
+        $("import-btn").addEventListener("click", () => $("import-file").click());
+        $("import-file").addEventListener("change", (e) => this.importData(e.target.files[0]));
+        this.bindDelete();
+    }
+
+    /* ----- couleurs ----- */
+    renderColors() {
+        const accent = localStorage.getItem("accent");
+        const custom = !!accent && !COLORS.some(c => c.hex === accent);
+        $("swatches").innerHTML = COLORS.map(c => `
+          <button class="swatch ${(accent || null) === c.hex ? "active" : ""}" data-hex="${c.hex || ""}"
+                  style="--c:${c.hex || c.show}" title="${c.name}" aria-label="${c.name}"></button>`).join("") +
+          `<label class="swatch swatch-custom ${custom ? "active" : ""}" title="Autre couleur">
+             <i class="fas fa-eye-dropper"></i><input type="color" id="accent-custom" value="${custom ? accent : "#0f766e"}" />
+           </label>`;
+        $("swatches").querySelectorAll(".swatch[data-hex]").forEach(b =>
+            b.addEventListener("click", () => this.setAccent(b.dataset.hex || null)));
+        $("accent-custom").addEventListener("change", (e) => this.setAccent(e.target.value));
+    }
+
+    setAccent(hex) {
+        if (hex) localStorage.setItem("accent", hex); else localStorage.removeItem("accent");
+        applyTheme();
+        this.renderColors();
+    }
+
+    /* ----- style des cartes ----- */
+    renderCardStyles() {
+        const current = localStorage.getItem("cardStyle") || "grid";
+        $("card-styles").innerHTML = CARD_STYLES.map(s => `
+          <button class="choice ${s.id === current ? "active" : ""}" data-style="${s.id}">
+            <i class="fas ${s.icon}"></i><span>${s.label}</span>
+          </button>`).join("");
+        $("card-styles").querySelectorAll(".choice").forEach(b =>
+            b.addEventListener("click", () => {
+                localStorage.setItem("cardStyle", b.dataset.style);
+                applyTheme();
+                this.renderCardStyles();
+            }));
+        $("preview-grid").innerHTML = SERVICES.slice(0, 3).map(s => cardHtml(Object.assign({}, s, { route: "" }))).join("");
+        $("preview-grid").querySelectorAll(".card").forEach(c => c.removeAttribute("data-page"));
+    }
+
+    /* ----- documents ----- */
+    bindDocSettings() {
+        const d = getDocSettings();
+        $("ds-sigle").value = d.sigle;
+        $("ds-tva").value = d.tvaRate;
+        $("ds-per").value = d.perPage;
+        $("ds-save").addEventListener("click", () => {
+            const sigle = $("ds-sigle").value.trim().toUpperCase().replace(/[^A-Z0-9]/g, "") || "CSC";
+            const tvaRate = Math.min(100, Math.max(0, parseFloat($("ds-tva").value) || 0));
+            const perPage = Math.min(100, Math.max(5, parseInt($("ds-per").value) || 10));
+            setDocSettings({ sigle, tvaRate, perPage });
+            $("ds-sigle").value = sigle;
+            toast("Réglages enregistrés", 2500, "success");
+        });
+    }
+
+    /* ----- verrouillage ----- */
+    async bindLock() {
+        const deviceOk = await deviceLockAvailable();
+        $("lock-info").textContent = deviceOk
+            ? "Protégez l'accès avec le déverrouillage de votre téléphone (empreinte, visage ou code) et/ou un code PIN."
+            : "Le déverrouillage du téléphone n'est pas disponible ici (connexion sécurisée https et appareil compatible requis) : utilisez un code PIN.";
+        $("lock-device-row").classList.toggle("hidden", !deviceOk);
+        const refresh = () => {
+            const c = getLock();
+            $("lock-enable").checked = !!c || $("lock-options").dataset.open === "1";
+            $("lock-options").classList.toggle("hidden", !$("lock-enable").checked);
+            if (c) { $("lock-device").checked = !!c.cred; $("lock-pin-on").checked = !!c.pin; $("lock-delay").value = String(c.delay); }
+            $("lock-pin-row").classList.toggle("hidden", !$("lock-pin-on").checked);
+            $("lock-pin").placeholder = c && c.pin ? "Laisser vide pour garder le code actuel" : "";
+        };
+        if (!getLock()) { $("lock-device").checked = deviceOk; $("lock-pin-on").checked = !deviceOk; }
+        refresh();
+        $("lock-pin-on").addEventListener("change", refresh);
+        $("lock-enable").addEventListener("change", async () => {
+            if ($("lock-enable").checked) { $("lock-options").dataset.open = "1"; refresh(); return; }
+            if (getLock()) {
+                if (!(await disableLock())) { $("lock-enable").checked = true; return; }
+                toast("Verrouillage désactivé", 2500, "info");
+            }
+            $("lock-options").dataset.open = "";
+            refresh();
+        });
+        $("lock-save").addEventListener("click", async () => {
+            const old = getLock();
+            const device = $("lock-device").checked && deviceOk;
+            const pinOn = $("lock-pin-on").checked;
+            const typed = $("lock-pin").value.trim();
+            const removing = old && ((old.cred && !device) || (old.pin && !pinOn));
+            if (removing && !(await showLockScreen({ cancelable: true }))) return; // retirer une méthode demande de se vérifier
+            try {
+                await applyLock({ device, pin: pinOn ? typed : null, delay: Number($("lock-delay").value) });
+                $("lock-pin").value = "";
+                toast("Verrouillage enregistré", 3000, "success");
+                refresh();
+            } catch (e) {
+                toast(e && e.message && !/NotAllowed|aborted/i.test(e.message) ? e.message : "Activation annulée ou refusée par le téléphone", 4000, "error");
+            }
+        });
+    }
+
+    /* ----- notifications ----- */
+    bindNotifications() {
+        const prefs = getPrefs();
+        ["rappels", "stock", "impayes", "push"].forEach(key => {
+            const box = $("np-" + key);
+            box.checked = !!prefs[key];
+            box.addEventListener("change", async () => {
+                if (key === "push" && box.checked) {
+                    if (!("Notification" in window)) { toast("Non pris en charge sur ce navigateur", 3000, "warning"); box.checked = false; return; }
+                    const perm = await Notification.requestPermission();
+                    if (perm !== "granted") { toast("Autorisation refusée", 3000, "warning"); box.checked = false; return; }
+                }
+                const next = getPrefs();
+                next[key] = box.checked;
+                setPrefs(next);
+            });
+        });
+    }
+
+    /* ----- données ----- */
+    async exportData() {
+        const data = { app: "kaajate", version: 1, exportedAt: new Date().toISOString() };
+        for (const s of STORES) data[s] = await dbAll(s);
+        const url = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: "application/json" }));
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `kaajate-sauvegarde-${todayStr()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        toast("Sauvegarde exportée", 2500, "success");
+    }
+
+    async importData(file) {
+        if (!file) return;
+        try {
+            const data = JSON.parse(await file.text());
+            if (!data.app && Array.isArray(data.documents) && Array.isArray(data.entetes)) {
+                toast(`${await this.importCsc(data)} éléments importés depuis CSC Print`, 3500, "success");
+                $("import-file").value = "";
+                return;
+            }
+            if (data.app !== "kaajate") throw new Error("Fichier non reconnu");
+            let count = 0;
+            for (const s of STORES) {
+                for (const rec of Array.isArray(data[s]) ? data[s] : []) {
+                    if (rec && rec.id) { await dbPut(s, rec); count++; }
+                }
+            }
+            toast(`${count} éléments importés`, 3000, "success");
+        } catch (e) {
+            toast("Import impossible : " + e.message, 4000, "error");
+        }
+        $("import-file").value = "";
+    }
+
+    /** Sauvegarde JSON de CSC Print : en-têtes + documents (sans doublons) */
+    async importCsc(data) {
+        const idMap = {};
+        const known = await dbAll("entetes");
+        let count = 0;
+        for (const e of data.entetes) {
+            const same = known.find(k => k.nom.toLowerCase() === String(e.nom).toLowerCase());
+            if (same) { idMap[e.id] = same.id; continue; }
+            const rec = await dbPut("entetes", {
+                nom: e.nom, description: e.description || "", telephone: e.telephone || "", adresse: e.adresse || "",
+                parDefaut: !!e.parDefaut, footerMessage: "Merci de votre confiance", footerNote: "", showAuto: true
+            });
+            idMap[e.id] = rec.id;
+            count++;
+        }
+        const refs = new Set((await dbAll("documents")).map(d => d.reference));
+        for (const d of data.documents) {
+            if (refs.has(d.reference)) continue;
+            const doc = Object.assign({}, d, { enteteId: idMap[d.enteteId] || "" });
+            delete doc.id;
+            if (!doc.groupe && doc.type === "recu") doc.groupe = doc.isISAGO ? "isago" : "defaut";
+            await dbPut("documents", doc);
+            count++;
+        }
+        return count;
+    }
+
+    /* ----- suppression par service et par période ----- */
+    bindDelete() {
+        $("del-services").innerHTML = DEL_SERVICES.map(x => `<label class="switch-row"><span>${x.label}</span><input type="checkbox" data-del="${x.id}" /></label>`).join("");
+        const boxes = () => Array.from($("del-services").querySelectorAll("input"));
+        $("del-all").addEventListener("change", (e) => { boxes().forEach(b => { b.checked = e.target.checked; }); this.updateDeleteCount(); });
+        $("del-services").addEventListener("change", () => {
+            $("del-all").checked = boxes().every(b => b.checked);
+            this.updateDeleteCount();
+        });
+        $("del-from").addEventListener("change", () => this.updateDeleteCount());
+        $("del-to").addEventListener("change", () => this.updateDeleteCount());
+        $("del-btn").addEventListener("click", () => this.deleteData());
+    }
+
+    /** Éléments concernés par la sélection : [{ service, ids }] ou un message d'erreur */
+    async deleteTargets() {
+        const selected = DEL_SERVICES.filter(x => $("del-services").querySelector(`[data-del="${x.id}"]`).checked);
+        const from = $("del-from").value, to = $("del-to").value;
+        if (!selected.length) return { error: "Sélectionnez au moins un service." };
+        if (!from || !to) return { error: "Indiquez la période (du ... au ...)." };
+        if (from > to) return { error: "La date de début doit précéder la date de fin." };
+        const targets = [];
+        for (const service of selected) {
+            const ids = (await dbAll(service.store))
+                .filter(r => (!service.type || r.type === service.type) && recordDay(r) >= from && recordDay(r) <= to)
+                .map(r => r.id);
+            targets.push({ service, ids });
+        }
+        return { targets };
+    }
+
+    async updateDeleteCount() {
+        const r = await this.deleteTargets();
+        if (r.error) { $("del-count").textContent = r.error; return; }
+        const total = r.targets.reduce((s, t) => s + t.ids.length, 0);
+        $("del-count").textContent = total ? `${formatNumber(total)} élément(s) seront supprimés.` : "Aucun élément dans cette période.";
+    }
+
+    async deleteData() {
+        const r = await this.deleteTargets();
+        if (r.error) { toast(r.error, 3000, "error"); return; }
+        const total = r.targets.reduce((s, t) => s + t.ids.length, 0);
+        if (!total) { toast("Aucun élément dans cette période", 3000, "info"); return; }
+        const names = r.targets.filter(t => t.ids.length).map(t => t.service.label).join(", ");
+        confirmation(`Supprimer définitivement ${formatNumber(total)} élément(s) (${names}) du ${$("del-from").value} au ${$("del-to").value} ? La suppression s'applique aussi à votre compte si vous êtes connecté. Les ventes supprimées ne remettent pas le stock.`, async () => {
+            for (const t of r.targets) if (t.ids.length) await dbDelete(t.service.store, t.ids);
+            toast(`${formatNumber(total)} élément(s) supprimés`, 3000, "success");
+            this.updateDeleteCount();
+        });
+    }
+}

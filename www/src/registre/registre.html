@@ -1,0 +1,27 @@
+<header class="app-header">
+  <div id="btn-retour" class="menu-toggle"><i class="fas fa-arrow-left retour-icon" title="Retour"></i></div>
+  <h1 class="app-title">Registre</h1>
+</header>
+<div class="app-container">
+  <div class="summary">
+    <div class="summary-label">Entrées du registre</div>
+    <div class="summary-value" id="registre-total">0</div>
+    <i id="btn-open-add-popup" class="fas fa-plus-circle add-icon" title="Nouvelle entrée"></i>
+  </div>
+  <div class="toolbar">
+    <input type="date" id="search-date" class="input" />
+    <button id="btn-search-date" class="button-outline"><i class="fas fa-search"></i> Filtrer</button>
+  </div>
+  <div id="registre-list" class="list"></div>
+
+  <div id="add-popup" class="popup hidden">
+    <div class="popup-box">
+      <i id="btn-close-add-popup" class="fas fa-times close-icon" title="Fermer"></i>
+      <h3 id="registre-form-title">Nouvelle entrée</h3>
+      <div class="field"><label for="popup-date">Date</label><input type="date" id="popup-date" class="input" /></div>
+      <div class="field"><label for="popup-designation">Désignation *</label><input type="text" id="popup-designation" class="input" /></div>
+      <div class="field"><label for="popup-montant">Montant (FCFA) *</label><input type="number" id="popup-montant" class="input" step="1" inputmode="numeric" /></div>
+      <button id="btn-save-entry" class="button"><i class="fas fa-save"></i> Enregistrer</button>
+    </div>
+  </div>
+</div>
