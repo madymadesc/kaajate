@@ -1,6 +1,6 @@
 // Données communes aux reçus, factures et devis
-import { dbAll, dbAllRaw } from "../utils/db.js";
-import { getDocSettings } from "../utils/utils.js";
+import { dbAll, dbAllRaw, dbGet, dbPut } from "../utils/db.js";
+import { getDocSettings, todayStr } from "../utils/utils.js";
 
 export const TYPES = {
     recu: { title: "Reçus", one: "Reçu", label: "REÇU", prefix: "R" },
@@ -48,4 +48,18 @@ export function normalizeDoc(d) {
         extraLines: [], tvaEnabled: false, tvaRate: 0, groupe: d.groupe || "defaut",
         totalHT: d.total, totalTVA: 0, totalTTC: d.total
     });
+}
+
+/** Transforme un devis en facture (les devis peinture deviennent des factures standard) ; renvoie la référence */
+export async function convertToInvoice(id) {
+    const d = normalizeDoc(await dbGet("documents", id));
+    const copy = Object.assign({}, d, { type: "facture", reference: await nextReference("facture"), date: todayStr() });
+    delete copy.id; delete copy.createdAt; delete copy.updatedAt; delete copy.deleted;
+    if (copy.groupe === "peinture") {
+        copy.articles = copy.articles.map(a => a.unite ? Object.assign({}, a, { description: `${a.description} (${a.unite})` }) : a);
+        delete copy.peinture;
+        copy.groupe = undefined;
+    }
+    await dbPut("documents", copy);
+    return copy.reference;
 }

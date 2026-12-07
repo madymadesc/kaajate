@@ -164,3 +164,13 @@
 /* ===== Cloche de notifications ===== */
 .notif-btn { position: relative; margin-left: auto; }
 .notif-badge { position: absolute; top: 2px; right: 0; min-width: 18px; height: 18px; padding: 0 5px; display: grid; place-items: center; font-size: .65rem; font-weight: 800; line-height: 1; color: #1f1300; background: var(--accent); border-radius: 999px; border: 2px solid var(--primary-strong); }
+
+/* ===== Barre d'onglets : styles au choix (Paramètres) ===== */
+.tab-item span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tab-bar[data-count="5"] .tab-item { font-size: .64rem; }
+.tab-bar[data-count="5"] .tab-item i { width: 40px; }
+.tab-bar[data-style="classic"] { bottom: 0; width: 100%; max-width: 560px; gap: 0; padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px)); border-radius: 18px 18px 0 0; border-bottom: 0; }
+.tab-bar[data-style="classic"] .tab-item.active i { transform: none; box-shadow: none; }
+.tab-bar[data-style="icons"] .tab-item span { display: none; }
+.tab-bar[data-style="icons"] .tab-item { padding: 10px 2px; }
+.tab-bar[data-style="icons"] .tab-item i { width: 52px; height: 36px; font-size: 1.25rem; }

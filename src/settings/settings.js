@@ -3,6 +3,7 @@ import { STORES, dbAll, dbPut, dbDelete } from "../utils/db.js";
 import { formatNumber } from "../utils/utils.js";
 import { SERVICES, cardHtml } from "../utils/services.js";
 import { getPrefs, setPrefs } from "../notifications/notifications.js";
+import { getTabConfig, setTabConfig, defaultItems, buildTabBar, TAB_CHOICES, TAB_STYLES } from "../utils/tabbar.js";
 import { getLock, applyLock, disableLock, showLockScreen, deviceLockAvailable } from "../utils/lock.js";
 
 const $ = (id) => document.getElementById(id);
@@ -23,7 +24,8 @@ const DEL_SERVICES = [
     { id: "devis", label: "Devis", store: "documents", type: "devis" },
     { id: "entetes", label: "En-têtes et pieds de page", store: "entetes" },
     { id: "ussd", label: "Codes USSD", store: "ussd" },
-    { id: "services", label: "Service client", store: "services" }
+    { id: "services", label: "Service client", store: "services" },
+    { id: "epargne", label: "Épargne", store: "epargne" }
 ];
 const two = (n) => String(n).padStart(2, "0");
 /** Date (AAAA-MM-JJ) d'un enregistrement : sa date métier, sinon sa date de création */
@@ -36,6 +38,7 @@ function recordDay(r) {
 // hex = null : couleur d'origine de l'application
 const COLORS = [
     { name: "Émeraude", hex: null, show: "#0f766e" },
+    { name: "Bleu KaaJate", hex: "#2563eb" },
     { name: "Océan", hex: "#1d4ed8" },
     { name: "Violet", hex: "#7c3aed" },
     { name: "Rose", hex: "#be185d" },
@@ -61,6 +64,7 @@ export class SettingsModule {
         });
         this.renderColors();
         this.renderCardStyles();
+        this.bindTabBar();
         this.bindDocSettings();
         this.bindNotifications();
         this.bindLock();
@@ -106,6 +110,37 @@ export class SettingsModule {
             }));
         $("preview-grid").innerHTML = SERVICES.slice(0, 3).map(s => cardHtml(Object.assign({}, s, { route: "" }))).join("");
         $("preview-grid").querySelectorAll(".card").forEach(c => c.removeAttribute("data-page"));
+    }
+
+    /* ----- barre d'onglets ----- */
+    bindTabBar() {
+        const save = (c) => { setTabConfig(c); this.renderTabBar(); };
+        this.renderTabBar = () => {
+            const c = getTabConfig();
+            $("tab-count").innerHTML = [3, 4, 5].map(n => `<button class="choice ${n === c.count ? "active" : ""}" data-count="${n}"><i class="fas fa-th"></i><span>${n} icônes</span></button>`).join("");
+            $("tab-slots").innerHTML = c.items.map((r, i) => `<div class="field"><label>Icône ${i + 1}</label>
+              <select class="input" data-slot="${i}">${TAB_CHOICES.map(t => `<option value="${t.route}" ${t.route === r ? "selected" : ""}>${t.label}</option>`).join("")}</select></div>`).join("");
+            $("tab-styles").innerHTML = TAB_STYLES.map(s => `<button class="choice ${s.id === c.style ? "active" : ""}" data-style="${s.id}"><i class="fas ${s.icon}"></i><span>${s.label}</span></button>`).join("");
+            $("tab-preview").innerHTML = buildTabBar();
+        };
+        $("tab-count").addEventListener("click", (e) => {
+            const b = e.target.closest("[data-count]");
+            if (b) { const n = Number(b.dataset.count); save({ count: n, style: getTabConfig().style, items: defaultItems(n) }); }
+        });
+        $("tab-slots").addEventListener("change", (e) => {
+            const sel = e.target.closest("[data-slot]");
+            if (!sel) return;
+            const c = getTabConfig(), i = Number(sel.dataset.slot), j = c.items.indexOf(sel.value);
+            if (j >= 0 && j !== i) c.items[j] = c.items[i];   // même service ailleurs : on échange les deux
+            c.items[i] = sel.value;
+            save(c);
+        });
+        $("tab-styles").addEventListener("click", (e) => {
+            const b = e.target.closest("[data-style]");
+            if (b) { const c = getTabConfig(); c.style = b.dataset.style; save(c); }
+        });
+        $("tab-reset").addEventListener("click", () => { save({ count: 4, style: "float", items: defaultItems(4) }); toast("Barre d'onglets rétablie", 2000, "info"); });
+        this.renderTabBar();
     }
 
     /* ----- documents ----- */

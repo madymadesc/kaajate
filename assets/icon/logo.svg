@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="330 300 335 424" role="img" aria-label="KaaJate">
+  <defs>
+    <linearGradient id="kb" x1="0" y1="312" x2="0" y2="712" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#55c6f8"/><stop offset=".5" stop-color="#3f87ee"/><stop offset="1" stop-color="#3652ec"/>
+    </linearGradient>
+    <linearGradient id="k1" x1="640" y1="326" x2="470" y2="560" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#72feff"/><stop offset=".45" stop-color="#4fbdf4"/><stop offset="1" stop-color="#3b6fe8"/>
+    </linearGradient>
+    <linearGradient id="k2" x1="536" y1="0" x2="620" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#082a70"/><stop offset=".3" stop-color="#0f4fa8"/><stop offset=".7" stop-color="#1a86dc"/><stop offset="1" stop-color="#1993e3"/>
+    </linearGradient>
+  </defs>
+  <rect x="344" y="312" width="94" height="400" rx="27" fill="url(#kb)"/>
+  <path fill="url(#k2)" d="M604.0 575.5 Q562.0 513.0 554.5 525.0 Q547.0 537.0 542.0 561.0 Q537.0 585.0 537.5 612.0 Q538.0 639.0 544.0 654.5 Q550.0 670.0 560.5 685.5 Q571.0 701.0 579.5 705.5 Q588.0 710.0 597.5 709.5 Q607.0 709.0 616.5 704.0 Q626.0 699.0 634.5 691.0 Q643.0 683.0 647.0 674.5 Q651.0 666.0 651.0 658.0 Q651.0 650.0 648.5 644.0 Q646.0 638.0 604.0 575.5Z"/>
+  <path fill="url(#k1)" d="M613.5 318.0 Q603.0 313.0 593.0 314.0 Q583.0 315.0 577.5 318.5 Q572.0 322.0 568.0 327.0 Q564.0 332.0 520.5 399.5 Q477.0 467.0 472.5 476.0 Q468.0 485.0 466.0 493.0 Q464.0 501.0 464.0 511.5 Q464.0 522.0 469.0 535.5 Q474.0 549.0 511.5 608.5 Q549.0 668.0 543.0 653.5 Q537.0 639.0 536.5 612.0 Q536.0 585.0 540.0 563.0 Q544.0 541.0 594.5 464.0 Q645.0 387.0 648.0 380.0 Q651.0 373.0 651.0 365.5 Q651.0 358.0 647.0 349.5 Q643.0 341.0 633.5 332.0 Q624.0 323.0 613.5 318.0Z"/>
+</svg>

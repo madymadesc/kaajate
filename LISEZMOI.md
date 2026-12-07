@@ -12,7 +12,7 @@ Ouvrez `index.html` avec l'aperçu de Spck, ou hébergez le dossier.
 
 ## 2. Hors-ligne
 Le mode hors-ligne exige **https** (GitHub Pages, Netlify, Cloudflare Pages…).
-À chaque mise à jour, changez `kaajate-v8` en `kaajate-v9`… dans `sw.js`.
+À chaque mise à jour, changez `kaajate-v9` en `kaajate-v10`… dans `sw.js`.
 
 ## 3. Données
 - Tout est dans **IndexedDB**, avec ou sans compte. Connecté : synchronisation automatique (dernière modification gagnante).
@@ -64,3 +64,12 @@ Le mode hors-ligne exige **https** (GitHub Pages, Netlify, Cloudflare Pages…).
 - **Reçu ISAGO** et **Reçu EDM / SOMAGEP** : saisie rapide (ajout uniquement), ajoutables aux favoris. Les reçus créés sont enregistrés dans le service Reçu.
 - **Impayés** : chaque dette a un montant et des paiements partiels (le reste à payer diminue). Paiement par client (réparti sur les plus anciennes dettes) ou par dette, annulation d'un paiement, filtres En cours / Soldés / Tous, barres de progression. Option « Ajouter au chiffre d'affaires » pour chaque paiement.
 - **Devis peinture** : modèle fidèle à l'image (bannière avec rouleau et triangles, « Devis Estimatif / Travaux de Peinture », « Doit : », tableau Quantité / Désignation / Prix Unitaire / Montant avec lignes vides, Total Matériels / Main d'œuvre / Total Général, montant en lettres, signatures Propriétaire / Peintre). 5 modèles de couleur. L'en-tête vient de « En-têtes & pieds de page » (modèle « Bannière peinture » ou exemple « Peintre en bâtiment »). Le devis apparaît aussi dans le service Devis et peut être converti en facture.
+
+## 12. Épargne, Opérations, services directs, onglets, CA
+- **Épargne** : dépôts et retraits par client (solde calculé ; un retrait ne peut pas dépasser le solde).
+- **Opérations** : historique de toutes les opérations (ventes, reçus, factures, devis, impayés, paiements, CA, épargne, registre, coffre), séparé par date (Aujourd'hui, Hier, 03 décembre 2026...), avec recherche, intervalle de dates et filtre par service. Toucher = détail, glisser à gauche = modifier (ouvre le formulaire), glisser à droite = supprimer. Même chose pour les 5 dernières opérations de l'accueil. Les opérations du coffre sont masquées si le coffre a un code.
+- **Services directs** : Vente, Reçu, Facture, Devis et Registre ouvrent directement leur formulaire d'ajout ; leur historique est dans Opérations.
+- **Barre d'onglets** (Paramètres) : 3, 4 ou 5 icônes, service de chaque icône au choix, 3 styles (flottante, classique, icônes seules).
+- **Impayés** est aussi dans le menu et les favoris.
+- **Chiffre d'affaires** : périodes (jour, 7 jours, mois, année, tout, personnalisé), comparaison avec la période précédente, catégories, origine automatique (ventes, paiements d'impayés : non modifiables à la main) ou manuelle, et onglet Statistiques (évolution, origine, catégories, jour de la semaine, meilleurs clients, produits les plus vendus). Graphiques intégrés : aucune bibliothèque externe, donc hors-ligne.
+- **Logo** : icônes de l'application et logo vectoriel (assets/icon/logo.svg) d'après la nouvelle identité.

@@ -140,7 +140,7 @@ export class PrintPreview {
     }
 
     build() {
-        if (this.el) return;
+        if (this.el && this.el.isConnected) return;
         this.el = document.createElement("div");
         this.el.id = "print-modal";
         this.el.className = "popup hidden";

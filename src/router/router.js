@@ -7,6 +7,8 @@ import { RegistreModule } from "../registre/registre.js";
 import { ContactModule } from "../contact/contact.js";
 import { RecuRapideModule } from "../recu-rapide/recu-rapide.js";
 import { PeintureModule } from "../peinture/peinture.js";
+import { EpargneModule } from "../epargne/epargne.js";
+import { OperationsModule } from "../operations/operations.js";
 import { ProduitsModule } from "../produits/produits.js";
 import { DocumentsModule } from "../documents/documents.js";
 import { ProfileModule } from "../profile/profile.js";
@@ -15,24 +17,17 @@ import { EntetesModule } from "../entetes/entetes.js";
 import { VenteModule } from "../vente/vente.js";
 import { CoffreModule } from "../coffre/coffre.js";
 import { getAuth } from "../utils/sync.js";
+import { buildTabBar, showsTabBar } from "../utils/tabbar.js";
 import { MenuModule } from "../menu/menu.js";
 import { attachBell } from "../notifications/notifications.js";
 import { toast, navigateTo } from "../utils/utils.js";
 
-const TAB_BAR = `
-<nav class="tab-bar">
-  <a href="#home" class="tab-item" data-tab="home"><i class="fas fa-home"></i><span>Accueil</span></a>
-  <a href="#vente" class="tab-item" data-tab="vente"><i class="fas fa-cash-register"></i><span>Vente</span></a>
-  <a href="#menu" class="tab-item" data-tab="menu"><i class="fas fa-th-large"></i><span>Menu</span></a>
-  <a href="#impayes" class="tab-item" data-tab="impayes"><i class="fas fa-money-bill-wave"></i><span>Impayés</span></a>
-</nav>`;
-
 const ROUTES = {
     login: { html: "src/login/login.html", make: () => new LoginModule() },
-    home: { html: "src/home/home.html", tabs: true, make: () => new HomeModule() },
-    vente: { html: "src/vente/vente.html", tabs: true, make: () => new VenteModule() },
-    menu: { html: "src/menu/menu.html", tabs: true, make: () => new MenuModule() },
-    impayes: { html: "src/impayes/impayes.html", tabs: true, make: () => new ImpayesModule() },
+    home: { html: "src/home/home.html", make: () => new HomeModule() },
+    vente: { html: "src/vente/vente.html", make: () => new VenteModule() },
+    menu: { html: "src/menu/menu.html", make: () => new MenuModule() },
+    impayes: { html: "src/impayes/impayes.html", make: () => new ImpayesModule() },
     rappel: { html: "src/rappel/rappel.html", make: () => new RappelModule() },
     ca: { html: "src/ca/ca.html", make: () => new CaModule() },
     registre: { html: "src/registre/registre.html", make: () => new RegistreModule() },
@@ -40,6 +35,8 @@ const ROUTES = {
     isago: { html: "src/recu-rapide/recu-rapide.html", make: () => new RecuRapideModule("isago") },
     energie: { html: "src/recu-rapide/recu-rapide.html", make: () => new RecuRapideModule("energie") },
     devispeinture: { html: "src/peinture/peinture.html", make: () => new PeintureModule() },
+    epargne: { html: "src/epargne/epargne.html", make: () => new EpargneModule() },
+    operations: { html: "src/operations/operations.html", make: () => new OperationsModule() },
     produits: { html: "src/produits/produits.html", make: () => new ProduitsModule() },
     recu: { html: "src/documents/documents.html", make: () => new DocumentsModule("recu") },
     facture: { html: "src/documents/documents.html", make: () => new DocumentsModule("facture") },
@@ -96,6 +93,9 @@ export class RouterModule {
         if (t[t.length - 2] === route) t.pop();
         else if (t[t.length - 1] !== route) t.push(route);
 
+        // les fenêtres flottantes (détail, aperçu, notifications...) ne suivent pas le changement de page
+        document.querySelectorAll("body > .popup").forEach(p => p.classList.add("hidden"));
+
         setLoader(true);
         try {
             const def = ROUTES[route];
@@ -105,7 +105,7 @@ export class RouterModule {
             if (token !== this.navToken) return;
 
             if (this.current && typeof this.current.destroy === "function") this.current.destroy();
-            this.app.innerHTML = html + (def.tabs ? TAB_BAR : "");
+            this.app.innerHTML = html + (showsTabBar(route) ? buildTabBar() : "");
             document.querySelectorAll(".tab-item").forEach(t => t.classList.toggle("active", t.dataset.tab === route));
             if (route !== "login") attachBell(this.app);
             window.scrollTo(0, 0);

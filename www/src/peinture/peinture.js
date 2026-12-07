@@ -2,7 +2,7 @@ import { toast, confirmation, escapeHtml, formatNumber, todayStr } from "../util
 import { dbAll, dbPut, dbDelete, dbGet } from "../utils/db.js";
 import { enableSwipe } from "../utils/swipe.js";
 import { paged, renderMore } from "../utils/more.js";
-import { nextReference, getEntetes, getDefaultEntete } from "../documents/docdata.js";
+import { nextReference, getEntetes, getDefaultEntete, convertToInvoice } from "../documents/docdata.js";
 import { PEINTURE_MODELES } from "../documents/peinture.js";
 import { PrintPreview } from "../documents/print.js";
 
@@ -165,15 +165,7 @@ export class PeintureModule {
         const doc = await dbGet("documents", id);
         if (!doc) return;
         const entete = doc.enteteId ? await dbGet("entetes", doc.enteteId) : null;
-        this.preview.open(doc, entete && !entete.deleted ? entete : null, { onConvert: () => this.convert(id) });
+        this.preview.open(doc, entete && !entete.deleted ? entete : null, { onConvert: async () => toast(`Facture ${await convertToInvoice(id)} créée`, 3000, "success") });
     }
 
-    async convert(id) {
-        const d = await dbGet("documents", id);
-        const copy = Object.assign({}, d, { type: "facture", reference: await nextReference("facture"), date: todayStr(), groupe: undefined,
-            articles: d.articles.map(a => a.unite ? Object.assign({}, a, { description: `${a.description} (${a.unite})` }) : a) });
-        delete copy.peinture; delete copy.id; delete copy.createdAt; delete copy.updatedAt; delete copy.deleted;
-        await dbPut("documents", copy);
-        toast(`Facture ${copy.reference} créée`, 3000, "success");
-    }
 }

@@ -3,17 +3,7 @@
   <h1 class="app-title" id="doc-title">Documents</h1>
 </header>
 <div class="app-container">
-  <div class="summary">
-    <div class="summary-label" id="doc-count">0</div>
-    <div class="summary-value" id="doc-total">0 FCFA</div>
-    <i id="doc-add" class="fas fa-plus-circle add-icon" title="Nouveau"></i>
-  </div>
-  <input type="text" id="doc-search" class="input" placeholder="Rechercher (client, référence, type)..." />
-  <div id="doc-list" class="list"></div>
-
-  <div id="doc-form" class="popup hidden">
-    <div class="popup-box">
-      <i id="doc-form-close" class="fas fa-times close-icon" title="Fermer"></i>
+  <div id="doc-form" class="panel">
       <h3 id="doc-form-title">Nouveau document</h3>
 
       <div class="field">
@@ -61,6 +51,7 @@
       <div class="field"><label for="f-date">Date</label><input id="f-date" class="input" type="date" /></div>
       <div id="f-totals" class="doc-totals"></div>
       <button id="f-save" class="button"><i class="fas fa-save"></i> Enregistrer</button>
-    </div>
   </div>
+  <a href="#operations" class="button-outline see-all"><i class="fas fa-history"></i> Voir l'historique des opérations</a>
+  <p class="item-sub center" id="doc-hint"></p>
 </div>

@@ -1,6 +1,6 @@
-export const STORES = ["clients", "impayes", "rappels", "ca", "registre", "masters", "produits", "documents", "ussd", "services", "settings", "entetes", "ventes", "coffre"];
+export const STORES = ["clients", "impayes", "rappels", "ca", "registre", "masters", "produits", "documents", "ussd", "services", "settings", "entetes", "ventes", "coffre", "epargne"];
 const DB_NAME = "kaajate";
-const DB_VERSION = 3;
+const DB_VERSION = 4;
 let dbPromise = null;
 function openDb() {
     if (!dbPromise) {
