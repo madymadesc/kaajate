@@ -41,6 +41,11 @@ jobs:
 
       - name: Synchroniser Capacitor
         run: npx cap sync android
+        
+      - name: Corriger plugin Contacts pour Gradle 9
+        run: |
+          find node_modules -name "build.gradle" -type f -exec sed -i "s/getDefaultProguardFile('proguard-android.txt')/getDefaultProguardFile('proguard-android-optimize.txt')/g" {} \;
+          grep -r "proguard-android" node_modules/@capacitor-community/contacts/android/build.gradle || true
 
       - name: Compiler l'APK
         working-directory: android
