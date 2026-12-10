@@ -4,8 +4,6 @@
 </header>
 <div class="app-container">
   <div class="panel">
-    <div class="field"><label for="v-client">Client (facultatif)</label><input id="v-client" class="input" type="text" list="v-clients" placeholder="Client de passage" />
-      <datalist id="v-clients"></datalist></div>
     <div class="scan-row">
       <input id="v-find" class="input" type="text" placeholder="Chercher un produit ou un code" />
       <button id="v-scan" type="button" class="button"><i class="fas fa-barcode"></i> Scanner</button>
@@ -14,7 +12,6 @@
     <label>Panier</label>
     <div id="v-cart" class="doc-lines"></div>
     <button id="v-free" type="button" class="button-outline"><i class="fas fa-plus"></i> Article libre (hors stock)</button>
-    <div class="field"><label for="v-remise">Remise (FCFA)</label><input id="v-remise" class="input" type="number" min="0" step="1" inputmode="numeric" placeholder="0" /></div>
     <div class="field"><label for="v-pay">Paiement</label>
       <select id="v-pay" class="input">
         <option value="especes">Espèces</option>
@@ -22,8 +19,16 @@
         <option value="credit">À crédit (impayé)</option>
       </select>
     </div>
-    <label id="v-coffre-row" class="switch-row"><span>Verser l'argent au coffre</span><input id="v-coffre" type="checkbox" /></label>
     <div class="doc-total"><span>Total</span><span id="v-sum">0 FCFA</span></div>
+    <details class="fold">
+      <summary><span>Client, remise et coffre</span><small>facultatif</small></summary>
+      <div class="fold-body">
+    <div class="field"><label for="v-client">Client (facultatif)</label><input id="v-client" class="input" type="text" list="v-clients" placeholder="Client de passage" />
+      <datalist id="v-clients"></datalist></div>
+    <div class="field"><label for="v-remise">Remise (FCFA)</label><input id="v-remise" class="input" type="number" min="0" step="1" inputmode="numeric" placeholder="0" /></div>
+    <label id="v-coffre-row" class="switch-row"><span>Verser l'argent au coffre</span><input id="v-coffre" type="checkbox" /></label>
+      </div>
+    </details>
     <button id="v-save" class="button"><i class="fas fa-check"></i> Valider la vente</button>
   </div>
   <a href="#operations" class="button-outline see-all"><i class="fas fa-history"></i> Voir l'historique des opérations</a>

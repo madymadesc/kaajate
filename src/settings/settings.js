@@ -3,6 +3,7 @@ import { STORES, dbAll, dbPut, dbDelete } from "../utils/db.js";
 import { formatNumber } from "../utils/utils.js";
 import { SERVICES, cardHtml } from "../utils/services.js";
 import { getPrefs, setPrefs } from "../notifications/notifications.js";
+import { saveBlob } from "../utils/native.js";
 import { getTabConfig, setTabConfig, defaultItems, buildTabBar, TAB_CHOICES, TAB_STYLES } from "../utils/tabbar.js";
 import { getLock, applyLock, disableLock, showLockScreen, deviceLockAvailable } from "../utils/lock.js";
 
@@ -37,9 +38,8 @@ function recordDay(r) {
 
 // hex = null : couleur d'origine de l'application
 const COLORS = [
-    { name: "Émeraude", hex: null, show: "#0f766e" },
-    { name: "Bleu KaaJate", hex: "#2563eb" },
-    { name: "Océan", hex: "#1d4ed8" },
+    { name: "Défaut (logo)", hex: null, show: "#2c6a6e" },
+    { name: "Bleu", hex: "#2563eb" },
     { name: "Violet", hex: "#7c3aed" },
     { name: "Rose", hex: "#be185d" },
     { name: "Orange", hex: "#c2410c" },
@@ -64,6 +64,9 @@ export class SettingsModule {
         });
         this.renderColors();
         this.renderCardStyles();
+        // un seul bloc ouvert à la fois : la page reste courte
+        const blocks = Array.from(document.querySelectorAll("details[data-acc]"));
+        blocks.forEach(d => d.addEventListener("toggle", () => { if (d.open) blocks.forEach(o => { if (o !== d) o.open = false; }); }));
         this.bindTabBar();
         this.bindDocSettings();
         this.bindNotifications();
@@ -139,7 +142,7 @@ export class SettingsModule {
             const b = e.target.closest("[data-style]");
             if (b) { const c = getTabConfig(); c.style = b.dataset.style; save(c); }
         });
-        $("tab-reset").addEventListener("click", () => { save({ count: 4, style: "float", items: defaultItems(4) }); toast("Barre d'onglets rétablie", 2000, "info"); });
+        $("tab-reset").addEventListener("click", () => { save({ count: 4, style: "classic", items: defaultItems(4) }); toast("Barre d'onglets rétablie", 2000, "info"); });
         this.renderTabBar();
     }
 
@@ -227,14 +230,7 @@ export class SettingsModule {
     async exportData() {
         const data = { app: "kaajate", version: 1, exportedAt: new Date().toISOString() };
         for (const s of STORES) data[s] = await dbAll(s);
-        const url = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: "application/json" }));
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `kaajate-sauvegarde-${todayStr()}.json`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        await saveBlob(new Blob([JSON.stringify(data)], { type: "application/json" }), `kaajate-sauvegarde-${todayStr()}.json`);
         toast("Sauvegarde exportée", 2500, "success");
     }
 

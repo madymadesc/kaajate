@@ -20,11 +20,11 @@ const localDay = (ts) => { const d = new Date(ts || 0); return `${d.getFullYear(
 const dayOf = (r) => (typeof r.date === "string" && /^\d{4}-\d{2}-\d{2}/.test(r.date) ? r.date.slice(0, 10) : localDay(r.createdAt));
 
 /** « Aujourd'hui », « Hier » ou « 03 décembre 2026 » */
-export function dayLabel(day) {
+export function dayLabel(day, short = false) {
     const today = localDay(Date.now()), yesterday = localDay(Date.now() - 86400000);
     if (day === today) return "Aujourd'hui";
     if (day === yesterday) return "Hier";
-    return new Date(day + "T00:00:00").toLocaleDateString("fr-FR", { day: "2-digit", month: "long", year: "numeric" });
+    return new Date(day + "T00:00:00").toLocaleDateString("fr-FR", short ? { day: "2-digit", month: "2-digit", year: "numeric" } : { day: "2-digit", month: "long", year: "numeric" });
 }
 
 export async function getOperations() {
@@ -68,7 +68,7 @@ export function opItemHtml(op, withDay = false) {
     return `
       <div class="op-icon ${op.tone}"><i class="fas ${op.icon}"></i></div>
       <div class="item-main"><div class="item-title">${escapeHtml(op.title)}</div>
-        <div class="item-sub">${escapeHtml(op.sub)} · ${withDay ? dayLabel(op.day) + (time ? " " + time : "") : time}</div></div>
+        <div class="item-sub">${escapeHtml(op.sub)} · ${withDay ? dayLabel(op.day, true) + (time ? " " + time : "") : time}</div></div>
       <div class="item-right ${op.tone}">${sign}${formatNumber(op.amount)}</div>`;
 }
 

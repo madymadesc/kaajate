@@ -25,6 +25,8 @@ export class OperationsModule {
         if (!list) return;
         const q = $("op-search").value.trim().toLowerCase(), svc = $("op-service").value, from = $("op-from").value, to = $("op-to").value;
         $("op-clear").classList.toggle("hidden", !(q || svc !== "all" || from || to));
+        const active = [svc !== "all" ? "service" : "", from || to ? "dates" : ""].filter(Boolean);
+        $("op-filter-note").textContent = active.length ? `actifs : ${active.join(", ")}` : "service, dates";
         const all = await getOperations();
         const found = all.filter(o => (svc === "all" || o.kind === svc) && (!from || o.day >= from) && (!to || o.day <= to) &&
             (!q || `${o.title} ${o.sub} ${o.amount}`.toLowerCase().includes(q)));

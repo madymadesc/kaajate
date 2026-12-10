@@ -16,7 +16,7 @@ export class DocumentsModule {
         this.editing = null;
         this.preview = new PrintPreview();
         $("doc-title").textContent = this.cfg.one;
-        $("doc-hint").textContent = `Les ${this.cfg.title.toLowerCase()} enregistrés se retrouvent dans « Opérations ».`;
+        $("doc-hint").textContent = `Les ${this.cfg.title.toLowerCase()} enregistr${this.cfg.fem ? "ées" : "és"} se retrouvent dans « Opérations ».`;
         this.setupEvents();
         const p = takePending("documents");
         if (p) dbGet("documents", p.id).then(d => (d && d.type === type ? this.openForm(d.id) : this.openForm(null))); else this.openForm(null);
@@ -87,7 +87,9 @@ export class DocumentsModule {
         const g = GROUPS[key];
         $("f-quick").classList.toggle("hidden", !(g && g.quick));
         $("f-group-fields").classList.toggle("hidden", !g || g.standard);
-        $("f-standard").classList.toggle("hidden", !(this.type !== "recu" || (g && g.standard)));
+        const standard = this.type !== "recu" || (g && g.standard);
+        $("f-standard").classList.toggle("hidden", !standard);
+        $("f-std-options").classList.toggle("hidden", !standard);
         $("f-typeRecu-wrap").classList.toggle("hidden", this.type !== "recu");
         if (g && !g.standard) renderGroupFields($("f-group-fields"), key, values || {});
         else $("f-group-fields").innerHTML = "";
@@ -129,7 +131,7 @@ export class DocumentsModule {
         const doc = raw ? normalizeDoc(raw) : null;
         if (doc && doc.groupe === "peinture") { sessionStorage.setItem("editPeinture", id); navigateTo("devispeinture"); return; }
         this.editing = doc;
-        $("doc-form-title").textContent = doc ? `Modifier ${doc.reference}` : `Nouveau ${this.cfg.one.toLowerCase()}`;
+        $("doc-form-title").textContent = doc ? `Modifier ${doc.reference}` : `${this.cfg.fem ? "Nouvelle" : "Nouveau"} ${this.cfg.one.toLowerCase()}`;
         $("f-tva-rate").textContent = getDocSettings().tvaRate;
 
         const entetes = await getEntetes();

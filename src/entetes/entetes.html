@@ -16,9 +16,15 @@
     <div class="popup-box">
       <i id="en-close" class="fas fa-times close-icon" title="Fermer"></i>
       <h3 id="en-form-title">Nouvel en-tête</h3>
-      <div id="en-preview" class="tpl-sheet"></div>
+      <div class="field"><label for="en-nom">Nom de l'entreprise *</label><input id="en-nom" class="input" type="text" maxlength="100" /></div>
+      <div class="field"><label for="en-description">Description</label><textarea id="en-description" class="input" rows="2" maxlength="200" placeholder="Une ligne par information (ex : métier, slogan)"></textarea></div>
+      <div class="field"><label for="en-telephone">Téléphone</label><input id="en-telephone" class="input" type="tel" maxlength="30" /></div>
+      <div class="field"><label for="en-adresse">Adresse</label><textarea id="en-adresse" class="input" rows="2" maxlength="300"></textarea></div>
 
-      <label class="section-title">Apparence</label>
+      <details class="fold">
+        <summary><span>Apparence</span><small>modèle, couleur, logo</small></summary>
+        <div class="fold-body">
+          <div id="en-preview" class="tpl-sheet"></div>
       <div class="field"><label>Modèle</label><div id="en-modele" class="choices"></div></div>
       <div class="field"><label>Couleur</label><div id="en-couleurs" class="swatches"></div></div>
       <div class="field"><label>Logo (facultatif)</label>
@@ -28,17 +34,17 @@
         </div>
       </div>
 
-      <label class="section-title">En-tête (haut du document)</label>
-      <div class="field"><label for="en-nom">Nom de l'entreprise *</label><input id="en-nom" class="input" type="text" maxlength="100" /></div>
-      <div class="field"><label for="en-description">Description</label><textarea id="en-description" class="input" rows="2" maxlength="200" placeholder="Une ligne par information (ex : métier, slogan)"></textarea></div>
-      <div class="field"><label for="en-telephone">Téléphone</label><input id="en-telephone" class="input" type="tel" maxlength="30" /></div>
-      <div class="field"><label for="en-adresse">Adresse</label><textarea id="en-adresse" class="input" rows="2" maxlength="300"></textarea></div>
-
-      <label class="section-title">Pied de page (bas du document)</label>
+        </div>
+      </details>
+      <details class="fold">
+        <summary><span>Pied de page</span><small>message, mentions</small></summary>
+        <div class="fold-body">
       <div class="field"><label for="en-message">Message</label><input id="en-message" class="input" type="text" maxlength="150" placeholder="Merci de votre confiance" /></div>
       <div class="field"><label for="en-note">Mentions (RCCM, banque, conditions...)</label><textarea id="en-note" class="input" rows="3" maxlength="400"></textarea></div>
       <label class="switch-row"><span>Afficher « Document généré automatiquement »</span><input id="en-auto" type="checkbox" checked /></label>
       <label class="switch-row"><span>Utiliser par défaut</span><input id="en-default" type="checkbox" /></label>
+        </div>
+      </details>
       <button id="en-save" class="button"><i class="fas fa-save"></i> Enregistrer</button>
     </div>
   </div>

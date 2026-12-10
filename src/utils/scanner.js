@@ -1,7 +1,8 @@
 // Scanner de codes-barres par la caméra (BarcodeDetector du navigateur, sinon ZXing chargé à la demande)
 import { loadScript } from "./utils.js";
+import { VENDOR } from "./vendor.js";
 
-const ZXING = "https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js";
+const ZXING = VENDOR.zxing;
 const WANTED = ["ean_13", "ean_8", "upc_a", "upc_e", "code_128", "code_39", "code_93", "itf", "codabar", "qr_code"];
 let audio = null;
 

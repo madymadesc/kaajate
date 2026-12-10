@@ -4,7 +4,7 @@ import { getDocSettings, todayStr } from "../utils/utils.js";
 
 export const TYPES = {
     recu: { title: "Reçus", one: "Reçu", label: "REÇU", prefix: "R" },
-    facture: { title: "Factures", one: "Facture", label: "FACTURE", prefix: "F" },
+    facture: { title: "Factures", one: "Facture", label: "FACTURE", prefix: "F", fem: true },
     devis: { title: "Devis", one: "Devis", label: "DEVIS", prefix: "D" }
 };
 export const EXTRA_LINES = {

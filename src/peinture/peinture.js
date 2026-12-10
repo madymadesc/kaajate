@@ -1,7 +1,5 @@
-import { toast, confirmation, escapeHtml, formatNumber, todayStr } from "../utils/utils.js";
-import { dbAll, dbPut, dbDelete, dbGet } from "../utils/db.js";
-import { enableSwipe } from "../utils/swipe.js";
-import { paged, renderMore } from "../utils/more.js";
+import { toast, escapeHtml, formatNumber, todayStr } from "../utils/utils.js";
+import { dbAll, dbPut, dbGet } from "../utils/db.js";
 import { nextReference, getEntetes, getDefaultEntete, convertToInvoice } from "../documents/docdata.js";
 import { PEINTURE_MODELES } from "../documents/peinture.js";
 import { PrintPreview } from "../documents/print.js";
@@ -12,60 +10,18 @@ const DEFAULTS = { titre: "Devis Estimatif", sousTitre: "Travaux de Peinture", v
 export class PeintureModule {
     constructor() {
         this.editing = null;
-        this.filter = "";
         this.preview = new PrintPreview();
-        this.onPulled = () => this.renderList();
         this.setupEvents();
-        this.renderList();
-        window.addEventListener("kaajate:pulled", this.onPulled);
-        const pending = sessionStorage.getItem("editPeinture");   // ouvert depuis le service Devis
-        if (pending) { sessionStorage.removeItem("editPeinture"); this.openForm(pending); }
+        const pending = sessionStorage.getItem("editPeinture");   // modification demandée depuis Opérations
+        if (pending) sessionStorage.removeItem("editPeinture");
+        this.openForm(pending || null);
     }
     destroy() {
-        window.removeEventListener("kaajate:pulled", this.onPulled);
         const modal = document.getElementById("print-modal");
         if (modal) modal.remove();
     }
 
-    async renderList() {
-        const list = $("pt-list");
-        if (!list) return;
-        const all = (await dbAll("documents")).filter(d => d.type === "devis" && d.groupe === "peinture").sort((a, b) => b.createdAt - a.createdAt);
-        $("pt-label").textContent = `${all.length} devis peinture · total`;
-        $("pt-total").textContent = formatNumber(all.reduce((s, d) => s + (d.totalTTC || 0), 0)) + " CFA";
-        const f = this.filter.toLowerCase();
-        const found = all.filter(d => [d.client, d.reference].some(x => (x || "").toLowerCase().includes(f)));
-        list.innerHTML = found.length ? "" : `<div class="empty-state">${f ? "Aucun résultat." : "Aucun devis peinture.<br/>Touchez + pour en créer un."}</div>`;
-        paged(this, found, this.filter).forEach(d => {
-            const item = document.createElement("div");
-            item.className = "item doc-card";
-            item.dataset.id = d.id;
-            item.innerHTML = `
-              <div class="item-main">
-                <div class="item-title">${escapeHtml(d.client)}</div>
-                <div class="item-sub">${escapeHtml(d.reference)} · ${d.date ? new Date(d.date + "T00:00:00").toLocaleDateString("fr-FR") : ""}</div>
-                <div class="item-sub"><span class="badge">${escapeHtml((PEINTURE_MODELES.find(m => m.id === (d.peinture || {}).modele) || PEINTURE_MODELES[0]).label)}</span></div>
-                <div class="item-right">${formatNumber(d.totalTTC)} CFA</div>
-              </div>`;
-            list.appendChild(item);
-        });
-        renderMore(this, list, found.length, () => this.renderList());
-    }
-
     setupEvents() {
-        enableSwipe($("pt-list"), {
-            item: ".doc-card",
-            onTap: (el) => this.openPreview(el.dataset.id),
-            onEdit: (el) => this.openForm(el.dataset.id),
-            onDelete: (el) => confirmation("Supprimer ce devis ?", async () => {
-                await dbDelete("documents", el.dataset.id);
-                toast("Devis supprimé", 2500, "info");
-                this.renderList();
-            })
-        });
-        $("pt-search").addEventListener("input", (e) => { this.filter = e.target.value; this.renderList(); });
-        $("pt-add").addEventListener("click", () => this.openForm(null));
-        $("pt-close").addEventListener("click", () => $("pt-form").classList.add("hidden"));
         $("pt-add-line").addEventListener("click", () => this.addLine());
         $("pt-save").addEventListener("click", () => this.save());
         $("pt-form").addEventListener("input", () => this.refreshTotals());
@@ -132,7 +88,6 @@ export class PeintureModule {
         $("pt-lines").innerHTML = "";
         (p.lignes && p.lignes.length ? p.lignes : [undefined]).forEach(l => this.addLine(l));
         this.refreshTotals();
-        $("pt-form").classList.remove("hidden");
     }
 
     async save() {
@@ -155,10 +110,10 @@ export class PeintureModule {
             extraLines: mainOeuvre ? [{ type: "main_oeuvre", montant: mainOeuvre }] : [],
             tvaEnabled: false, tvaRate: 0, totalHT: total, totalTVA: 0, totalTTC: total
         }));
-        $("pt-form").classList.add("hidden");
-        toast(existing ? "Devis modifié" : "Devis enregistré", 2500, "success");
-        await this.renderList();
-        this.openPreview(doc.id);
+        if (existing) { toast("Devis modifié", 2500, "success"); history.back(); return; }
+        toast("Devis enregistré", 2500, "success");
+        await this.openPreview(doc.id);
+        this.openForm(null);   // prêt pour le suivant
     }
 
     async openPreview(id) {

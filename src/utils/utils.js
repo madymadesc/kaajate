@@ -122,8 +122,8 @@ export function applyTheme() {
     root.dataset.cards = localStorage.getItem("cardStyle") || "grid";
 
     const accent = localStorage.getItem("accent");
-    const vars = ["--primary", "--primary-strong", "--primary-soft", "--on-primary"];
-    let strong = null;
+    const vars = ["--primary", "--primary-strong", "--primary-soft", "--on-primary", "--header"];
+    let strong = null, header = null;
     if (!accent) {
         vars.forEach(v => root.style.removeProperty(v));
     } else {
@@ -134,9 +134,11 @@ export function applyTheme() {
         root.style.setProperty("--primary-strong", strong);
         root.style.setProperty("--primary-soft", dark ? `rgba(${r}, ${g}, ${b}, .16)` : mix(accent, "#ffffff", 0.88));
         root.style.setProperty("--on-primary", luminance(base) > 0.5 ? "#0b1211" : "#ffffff");
+        header = dark ? mix(accent, "#000000", 0.7) : mix(accent, "#000000", 0.4);
+        root.style.setProperty("--header", header);
     }
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", strong || (dark ? "#0b1211" : "#0f766e"));
+    if (meta) meta.setAttribute("content", header || (dark ? "#1c1d2b" : "#34344f"));
 }
 
 /* ---------- Nombres, réglages des documents, chargement à la demande ---------- */

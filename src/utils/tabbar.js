@@ -3,8 +3,8 @@ import { SERVICES } from "./services.js";
 
 const KEY = "tabbar";
 export const TAB_STYLES = [
-    { id: "float", label: "Flottante", icon: "fa-window-minimize" },
     { id: "classic", label: "Classique", icon: "fa-grip-lines" },
+    { id: "float", label: "Flottante", icon: "fa-window-minimize" },
     { id: "icons", label: "Icônes seules", icon: "fa-ellipsis-h" }
 ];
 const PRESETS = {
@@ -23,7 +23,7 @@ export const TAB_CHOICES = [
 export function getTabConfig() {
     let c;
     try { c = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { c = null; }
-    if (!c || !PRESETS[c.count]) c = { count: 4, style: "float", items: defaultItems(4) };
+    if (!c || !PRESETS[c.count]) c = { count: 4, style: "classic", items: defaultItems(4) };
     const valid = (r) => TAB_CHOICES.some(x => x.route === r);
     c.items = (c.items || []).filter(valid);
     while (c.items.length < c.count) c.items.push(defaultItems(c.count).find(r => !c.items.includes(r)) || "menu");

@@ -1,0 +1,7 @@
+{
+  "appId": "com.kaajate.app",
+  "appName": "KaaJate",
+  "webDir": "www",
+  "backgroundColor": "#f3f4f6",
+  "server": { "androidScheme": "https" }
+}

@@ -2,6 +2,7 @@
 //  - le téléphone (empreinte, visage ou code d'écran, via WebAuthn)
 //  - un code PIN propre à l'application
 import { hashText } from "./utils.js";
+import { isNative, plugin } from "./native.js";
 
 const KEY = "appLock";
 
@@ -21,12 +22,18 @@ const randomBytes = (n) => crypto.getRandomValues(new Uint8Array(n));
 
 /** Vrai si le téléphone peut vérifier l'utilisateur (empreinte, visage ou code d'écran) */
 export async function deviceLockAvailable() {
+    if (isNative()) {   // application Android : empreinte, visage ou code du téléphone
+        try { const r = await plugin("BiometricAuth").checkBiometry(); return !!(r.isAvailable || r.deviceIsSecure); } catch (e) { return false; }
+    }
     try {
         return !!(window.isSecureContext && window.PublicKeyCredential && await window.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable());
     } catch (e) { return false; }
 }
 
+const nativeAuth = () => plugin("BiometricAuth").authenticate({ reason: "Déverrouiller KaaJate", cancelTitle: "Annuler", allowDeviceCredential: true, androidTitle: "KaaJate", androidSubtitle: "Vérifiez votre identité" });
+
 async function createCredential() {
+    if (isNative()) { await nativeAuth(); return "native"; }
     const cred = await navigator.credentials.create({ publicKey: {
         challenge: randomBytes(32), rp: { name: "KaaJate" },
         user: { id: randomBytes(16), name: "kaajate", displayName: "KaaJate" },
@@ -38,6 +45,7 @@ async function createCredential() {
 }
 
 async function verifyDevice(credId) {
+    if (credId === "native") { await nativeAuth(); return; }
     await navigator.credentials.get({ publicKey: {
         challenge: randomBytes(32), userVerification: "required", timeout: 60000,
         allowCredentials: [{ type: "public-key", id: fromB64(credId), transports: ["internal"] }]

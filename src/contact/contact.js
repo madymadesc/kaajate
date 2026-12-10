@@ -5,6 +5,7 @@ import { openDetail } from "../utils/detail.js";
 import { paged, renderMore } from "../utils/more.js";
 import { DEFAULT_COUNTRY_CODE } from "../utils/config.js";
 import { parseVcf } from "./vcard.js";
+import { isNative, plugin } from "../utils/native.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -145,11 +146,15 @@ export class ContactModule {
     async loadDevice() {
         this.device = (await metaGet("deviceContacts")) || [];
         if (!$("ct-pick")) return; // page quittée entre-temps
-        const picker = "contacts" in navigator && "ContactsManager" in window;
-        $("ct-phone-info").textContent = picker
+        const native = isNative();
+        const picker = native || ("contacts" in navigator && "ContactsManager" in window);
+        $("ct-phone-info").textContent = native
+            ? "Importez le répertoire de votre téléphone : il reste sur cet appareil et vous choisissez ensuite lesquels enregistrer dans vos contacts."
+            : picker
             ? "Touchez « Choisir » : votre téléphone ouvre sa liste de contacts et vous sélectionnez ceux à afficher ici. Par sécurité, le navigateur ne permet pas de lire tout le répertoire sans votre choix."
             : "Ce navigateur ne peut pas ouvrir le répertoire directement. Exportez vos contacts depuis l'application Contacts du téléphone (fichier .vcf) puis importez-les ici.";
         $("ct-pick").classList.toggle("hidden", !picker);
+        if (native) $("ct-pick").innerHTML = `<i class="fas fa-address-card"></i> Importer les contacts du téléphone`;
         this.renderDevice();
     }
 
@@ -165,7 +170,29 @@ export class ContactModule {
         return added;
     }
 
+    async nativeContacts() {
+        const C = plugin("Contacts");
+        let perm = C.checkPermissions ? await C.checkPermissions() : { contacts: "prompt" };
+        if (perm.contacts !== "granted") perm = await C.requestPermissions();
+        if (perm.contacts !== "granted") { toast("Autorisation refusée : activez l'accès aux contacts dans les réglages Android", 4500, "warning"); return null; }
+        const res = await C.getContacts({ projection: { name: true, phones: true } });
+        return (res.contacts || []).map(c => ({
+            name: (c.name && (c.name.display || [c.name.given, c.name.family].filter(Boolean).join(" "))) || (c.phones && c.phones[0] && c.phones[0].number) || "Sans nom",
+            tels: (c.phones || []).map(p => (p.number || "").trim()).filter(Boolean)
+        })).filter(c => c.tels.length);
+    }
+
     async pickFromPhone() {
+        if (isNative()) {
+            try {
+                const list = await this.nativeContacts();
+                if (!list) return;
+                const added = this.mergeDevice(list);
+                await this.saveDevice();
+                toast(`${added} contact(s) importé(s) du téléphone`, 3000, "success");
+            } catch (e) { toast("Impossible de lire les contacts du téléphone", 3500, "error"); }
+            return;
+        }
         try {
             const res = await navigator.contacts.select(["name", "tel"], { multiple: true });
             const added = this.mergeDevice(res.map(r => ({ name: (r.name && r.name[0]) || (r.tel && r.tel[0]) || "Sans nom", tels: (r.tel || []).map(t => t.trim()) })));

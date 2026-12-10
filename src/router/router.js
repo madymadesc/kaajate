@@ -50,7 +50,26 @@ const ROUTES = {
 // Anciennes adresses : les 4 services sont regroupés dans « Contact »
 const ALIASES = { client: "contact", master: "contact", ussd: "contact", service: "contact" };
 
-const setLoader = (visible) => document.getElementById("loader")?.classList.toggle("hidden", !visible);
+// La barre de chargement n'apparaît que si l'attente dépasse 350 ms : en pratique on ne la voit presque jamais
+let loaderTimer = null;
+function setLoader(visible) {
+    clearTimeout(loaderTimer);
+    const el = document.getElementById("loader");
+    if (!el) return;
+    if (visible) loaderTimer = setTimeout(() => el.classList.remove("hidden"), 350);
+    else el.classList.add("hidden");
+}
+
+// Les pages déjà lues restent en mémoire : la navigation devient instantanée
+const TEMPLATES = new Map();
+async function template(url) {
+    if (!TEMPLATES.has(url)) {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        TEMPLATES.set(url, await res.text());
+    }
+    return TEMPLATES.get(url);
+}
 
 export class RouterModule {
     constructor() {
@@ -72,6 +91,8 @@ export class RouterModule {
             this.loadPage(location.hash.replace("#", ""));
         });
         this.loadPage(location.hash.replace("#", ""));
+        // préchargement discret de toutes les pages pendant que l'utilisateur commence
+        setTimeout(() => Object.values(ROUTES).forEach(r => template(r.html).catch(() => {})), 1200);
     }
 
     async loadPage(route) {
@@ -99,9 +120,7 @@ export class RouterModule {
         setLoader(true);
         try {
             const def = ROUTES[route];
-            const res = await fetch(def.html);
-            if (!res.ok) throw new Error("HTTP " + res.status);
-            const html = await res.text();
+            const html = await template(def.html);
             if (token !== this.navToken) return;
 
             if (this.current && typeof this.current.destroy === "function") this.current.destroy();

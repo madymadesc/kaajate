@@ -1,0 +1,159 @@
+/* ===== KaaJate : documents imprimables (aperçu, en-têtes, signatures, devis peinture) ===== */
+
+/* ===== Aperçu d'impression (feuille blanche, A4 / A5) ===== */
+.print-box { max-width: 640px; }
+.format-selector { display: flex; flex-wrap: wrap; gap: 6px; }
+.format-selector .choice { flex: 1 1 28%; flex-direction: row; justify-content: center; gap: 6px; padding: 8px 6px; font-size: .78rem; }
+.print-scroll { flex: none; overflow: hidden; border-radius: var(--radius-md); background: #cbd5d3; padding: 0; }
+[data-theme="dark"] .print-scroll { background: #0b1211; }
+.print-fit { position: relative; }
+.print-page { --pa: #0f766e; width: 210mm; min-height: 297mm; padding: 12mm; background: #fff; color: #1f2937; font-family: Arial, Helvetica, sans-serif; font-size: 12.5px; line-height: 1.45; box-shadow: var(--shadow-md); }
+.print-page.format-A5 { width: 148mm; min-height: 210mm; padding: 8mm; font-size: 11px; }
+.print-page.format-A6 { width: 105mm; min-height: 148mm; padding: 5mm; font-size: 9.5px; }
+.print-page.format-T80 { width: 80mm; min-height: 0; padding: 3mm; font-size: 9px; }
+.print-page.format-T58 { width: 58mm; min-height: 0; padding: 2mm; font-size: 8px; }
+.document-content { position: relative; width: 100%; }
+.watermark { overflow: hidden; }
+.watermark::before { content: attr(data-watermark); position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-45deg); width: 100%; text-align: center; font-size: 4em; font-weight: 800; letter-spacing: 4px; text-transform: uppercase; white-space: nowrap; color: rgba(15, 23, 42, .06); pointer-events: none; }
+.watermark > * { position: relative; z-index: 1; }
+.doc-title-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-bottom: 8px; margin-bottom: 12px; border-bottom: 3px solid var(--pa); }
+.doc-title { margin: 0; font-size: 1.6em; font-weight: 800; letter-spacing: 1px; color: var(--pa); }
+.doc-meta-info { text-align: right; font-size: .85em; color: #6b7280; }
+.doc-meta-info p, .doc-client-info p { margin: 2px 0; }
+.doc-client-info { display: flex; justify-content: space-between; gap: 10px; margin: 12px 0; padding: 10px 12px; background: #f9fafb; border-radius: 8px; }
+.doc-tva-info { text-align: right; font-size: .85em; color: #6b7280; }
+.recu-infos { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; margin: 10px 0; }
+.info-item { display: flex; flex-direction: column; padding: 6px 10px; background: #f9fafb; border-left: 3px solid var(--pa); border-radius: 4px; }
+.info-item .label { font-size: .75em; color: #6b7280; text-transform: uppercase; }
+.info-item .value { font-weight: 700; }
+.recu-code { margin: 12px 0; padding: 12px; text-align: center; font-family: ui-monospace, Menlo, monospace; font-size: 1.7em; font-weight: 800; letter-spacing: 3px; word-break: break-all; border: 3px solid var(--pa); border-radius: 10px; }
+.recu-code-label { display: block; margin-bottom: 4px; font-family: Arial, sans-serif; font-size: .38em; letter-spacing: 2px; color: #6b7280; }
+.print-page .doc-table { margin: 12px 0; font-size: 1em; }
+.print-page .doc-table th { padding: 8px 6px; color: #fff; background: var(--pa); text-transform: none; font-size: .9em; }
+.print-page .doc-table td { padding: 7px 6px; border-bottom: 1px solid #e5e7eb; }
+.print-page .col-qty { width: 9%; text-align: center; }
+.print-page .col-price, .print-page .col-total { width: 20%; text-align: right; white-space: nowrap; }
+.extra-line-row td { color: #4b5563; font-style: italic; }
+.extra-line-amount, .total-value { text-align: right; white-space: nowrap; }
+.total-label { text-align: right; }
+.total-final td { font-size: 1.1em; background: #f3f4f6; border-top: 2px solid var(--pa); }
+.montant-lettres { margin: 14px 0; padding: 10px 12px; background: #f9fafb; border-radius: 8px; font-size: .95em; }
+.montant-lettres-value { font-weight: 700; text-transform: capitalize; }
+.doc-footer { margin-top: 22px; padding-top: 10px; text-align: center; border-top: 1px solid #e5e7eb; color: #6b7280; font-size: .88em; }
+.doc-footer p { margin: 2px 0; }
+.doc-footer-message { font-weight: 700; color: #374151; font-size: 1.05em; }
+.doc-footer-auto { font-size: .8em; opacity: .75; }
+
+@media print {
+  body * { visibility: hidden; }
+  #printPage, #printPage * { visibility: visible; }
+  #printPage { position: absolute; left: 0; top: 0; transform: none !important; box-shadow: none; }
+  .popup, .popup-box, .print-scroll { position: static !important; overflow: visible !important; max-height: none !important; background: none !important; box-shadow: none !important; padding: 0 !important; }
+  .print-fit { height: auto !important; }
+  .no-print { display: none !important; }
+  .print-page, .recu-code, .total-final td, .print-page .doc-table th, .doc-client-info, .info-item { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+
+/* ===== En-têtes : 6 modèles ===== */
+.hd { margin-bottom: 12px; }
+.hd-id { display: flex; align-items: center; gap: 10px; }
+.hd-logo { max-height: 56px; max-width: 90px; object-fit: contain; }
+.hd-nom { font-size: 1.6em; font-weight: 800; line-height: 1.15; color: var(--pa); }
+.hd-desc { font-size: .95em; color: #4b5563; }
+.hd-contact { font-size: .85em; color: #6b7280; }
+.hd-classique { padding-bottom: 10px; text-align: center; border-bottom: 1px solid #e5e7eb; }
+.hd-classique .hd-id, .hd-encadre .hd-id { flex-direction: column; justify-content: center; gap: 4px; }
+.hd-bandeau { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; background: var(--pa); border-radius: 10px; }
+.hd-bandeau .hd-nom, .hd-bandeau .hd-desc, .hd-bandeau .hd-contact { color: #fff; }
+.hd-elegant { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding-bottom: 10px; border-bottom: 4px double var(--pa); font-family: Georgia, "Times New Roman", serif; }
+.hd-minimal { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 0 6px 10px; border-left: 4px solid var(--pa); }
+.hd-minimal .hd-nom { font-size: 1.15em; letter-spacing: .12em; text-transform: uppercase; }
+.hd-encadre { padding: 12px 14px; text-align: center; border: 2px solid var(--pa); border-radius: 14px; }
+.hd-encadre .hd-contact { margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--pa); }
+.hd-lateral { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0 6px 14px; border-left: 10px solid var(--pa); background: #f4f5f6; }
+.hd-bandeau .hd-contact, .hd-elegant .hd-contact, .hd-minimal .hd-contact, .hd-lateral .hd-contact { text-align: right; }
+.format-A6 .hd { flex-wrap: wrap; }
+.format-T80 .hd, .format-T58 .hd { flex-direction: column; align-items: center; text-align: center; padding: 6px; gap: 4px; }
+.format-T80 .hd-id, .format-T58 .hd-id { flex-direction: column; text-align: center; }
+.format-T80 .hd .hd-contact, .format-T58 .hd .hd-contact { text-align: center; }
+.format-T80 .hd-nom, .format-T58 .hd-nom { font-size: 1.3em; }
+
+/* Pieds de page assortis */
+.ft-bandeau { padding: 10px; color: #fff; background: var(--pa); border-top: 0; border-radius: 10px; }
+.ft-bandeau p, .ft-bandeau .doc-footer-message { color: #fff; }
+.ft-encadre { padding: 10px; border: 2px solid var(--pa); border-radius: 14px; }
+.ft-elegant { border-top: 4px double var(--pa); font-family: Georgia, "Times New Roman", serif; }
+.ft-minimal { border-top: 1px solid var(--pa); }
+.ft-lateral { padding-left: 14px; text-align: left; border-top: 0; border-left: 10px solid var(--pa); }
+
+/* ===== Zones de signature ===== */
+.doc-signatures { display: flex; justify-content: space-between; gap: 16px; margin-top: 24px; }
+.sig-cell { flex: 1; display: flex; flex-direction: column; }
+.sig-cell.right { text-align: right; }
+.sig-label { font-weight: 700; font-size: .9em; color: #374151; }
+.sig-space { height: 22mm; }
+.sig-line { border-top: 1px solid #6b7280; }
+.format-A6 .sig-space { height: 16mm; }
+.format-T80 .sig-space, .format-T58 .sig-space { height: 12mm; }
+.format-T58 .doc-signatures { flex-direction: column; }
+
+/* Colonnes simplifiées sur petits formats */
+.format-T80 .col-price, .format-T58 .col-price { display: none; }
+.format-T80 .recu-infos, .format-T58 .recu-infos { grid-template-columns: 1fr; }
+.format-T80 .doc-title-bar, .format-T58 .doc-title-bar, .format-T58 .doc-client-info { flex-direction: column; align-items: flex-start; }
+.format-T80 .doc-meta-info, .format-T58 .doc-meta-info { text-align: left; }
+.format-T80 .recu-code, .format-T58 .recu-code { font-size: 1.1em; letter-spacing: 1px; }
+.format-T80 .watermark::before, .format-T58 .watermark::before { font-size: 2.4em; }
+
+/* ===== Galerie d'en-têtes ===== */
+.gallery-btn { width: 100%; margin-bottom: 12px; }
+.tpl-sheet { padding: 10px; font-size: 11px; line-height: 1.4; color: #1f2937; background: #fff; border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; }
+.tpl-sheet .tpl-body { margin: 8px 0; padding: 6px 0; color: #9ca3af; text-align: center; letter-spacing: 3px; border-top: 1px dashed #e5e7eb; border-bottom: 1px dashed #e5e7eb; }
+.tpl-sheet .doc-footer { margin-top: 6px; padding-top: 6px; }
+.tpl-card { display: flex; flex-direction: column; gap: 8px; padding: 10px; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-md); }
+.tpl-info { display: flex; justify-content: space-between; font-size: .9rem; }
+.tpl-info span { color: var(--muted); }
+.logo-row { display: flex; gap: 8px; align-items: center; }
+.logo-row .input { flex: 1; }
+.color-dot { flex: none; width: 14px; height: 14px; border-radius: 50%; }
+.date-range { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+
+/* ===== Devis peinture (modèle de l'image) ===== */
+.print-page .pt { display: flex; flex-direction: column; min-height: 270mm; font-family: Calibri, Carlito, "Segoe UI", Arial, sans-serif; color: #111; }
+.print-page.format-A5 .pt { min-height: 190mm; }
+.print-page.format-A6 .pt, .print-page.format-T80 .pt, .print-page.format-T58 .pt { min-height: 0; }
+.pb { display: block; width: calc(100% + 8mm); margin: -4mm -4mm 0; }
+.pt-plain { padding: 8px 0 10px; text-align: center; border-bottom: 3px solid var(--pt); }
+.pt-plain-nom { font-size: 1.7em; font-weight: 800; color: var(--pt); }
+.pt-body { padding: 0 8%; }
+.pt-date { margin: 6px 0 0; text-align: right; font-weight: 700; font-style: italic; color: var(--ptd); }
+.pt-title { margin-top: 4px; text-align: center; font: 700 2em "Times New Roman", Times, serif; text-decoration: underline; }
+.pt-sub { text-align: center; font: 700 1.25em "Times New Roman", Times, serif; }
+.pt-doit { display: flex; gap: 40px; margin: 8mm 0 3mm; font-size: 1.15em; }
+.pt-doit b { white-space: nowrap; }
+.pt-table { width: 100%; border-collapse: collapse; font-size: 1.1em; }
+.pt-table th, .pt-table td { padding: 1px 8px; border: 1px solid #1c1c1c; height: 1.75em; }
+.pt-table thead th { color: #eef3f3; background: var(--pt); text-align: center; font-weight: 600; }
+.pt-table thead th.c-qty { text-align: left; }
+.pt-table .c-qty { width: 16%; text-align: left; white-space: nowrap; }
+.pt-table th:nth-child(2), .pt-table td:nth-child(2) { width: 37%; }
+.pt-table th:nth-child(3) { width: 19%; }
+.pt-table .num { text-align: right; }
+.pt-table tfoot td { height: 2.1em; text-align: center; font-size: 1.1em; font-weight: 700; }
+.pt-table tfoot td:last-child { text-align: right; }
+.pt-table tfoot tr.dark td { color: #f4f8f8; background: var(--pt); }
+.pt-table tfoot tr.light td { color: #111; background: #fff; font-size: 1.2em; }
+.pt-words { margin: 6mm 0 0; line-height: 1.5; font-size: 1.05em; }
+.pt-sign { display: flex; justify-content: space-between; margin-top: auto; padding: 22mm 8% 8mm; font-size: 1.1em; }
+.format-A6 .pt-sign, .format-T80 .pt-sign, .format-T58 .pt-sign { padding-top: 10mm; margin-top: 0; }
+.ft-peinture { padding: 10px; color: #fff; background: var(--pa); border-top: 0; border-radius: 10px; }
+.ft-peinture p, .ft-peinture .doc-footer-message { color: #fff; }
+.pt-line { grid-template-columns: 70px 1fr 28px; }
+.pt-line .l-desig, .pt-line .l-prix { grid-column: 1 / -1; }
+.format-A6 .pb, .format-T80 .pb, .format-T58 .pb { width: 100%; margin: 0; }
+.pt-table .num, .pt-table tfoot td:last-child { white-space: nowrap; }
+.format-A6 .pt-table, .format-T80 .pt-table, .format-T58 .pt-table { font-size: .95em; }
+.format-T80 .pt-body, .format-T58 .pt-body { padding: 0 2%; }
+

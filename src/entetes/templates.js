@@ -9,7 +9,7 @@ export const MODELES = [
     { id: "peinture", label: "Bannière peinture", icon: "fa-paint-roller" }
 ];
 
-export const COULEURS = ["", "#0f766e", "#1d4ed8", "#7c3aed", "#be185d", "#c2410c", "#15803d", "#b91c1c", "#334155", "#a16207"];
+export const COULEURS = ["", "#2c6a6e", "#1d4ed8", "#7c3aed", "#be185d", "#c2410c", "#15803d", "#b91c1c", "#334155", "#a16207"];
 
 export const EXEMPLES = [
     { titre: "Peintre en bâtiment", modele: "peinture", couleur: "", nom: "Dramane Doumbia", description: "Dit Ladji\nPeintre de Bâtiment & Décorateur", telephone: "(223) 76 39 75 67", adresse: "Daoudabougou, Bamako - Mali", footerMessage: "Merci de votre confiance", footerNote: "", showAuto: false },

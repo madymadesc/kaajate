@@ -57,8 +57,9 @@ export class VenteModule {
 
     async searchProducts() {
         const q = $("v-find").value.trim().toLowerCase();
-        const prods = (await dbAll("produits")).filter(p => p.name.toLowerCase().includes(q) || (p.barcode || "").includes(q)).sort((a, b) => a.name.localeCompare(b.name)).slice(0, 6);
         if (!$("v-results")) return;
+        if (!q) { $("v-results").innerHTML = ""; return; }   // rien tant qu'on ne cherche pas : la page reste courte
+        const prods = (await dbAll("produits")).filter(p => p.name.toLowerCase().includes(q) || (p.barcode || "").includes(q)).sort((a, b) => a.name.localeCompare(b.name)).slice(0, 5);
         $("v-results").innerHTML = prods.length ? prods.map(p => `
           <div class="item mini" data-pid="${p.id}">
             <div class="item-main"><div class="item-title">${escapeHtml(p.name)}</div><div class="item-sub">Stock : ${p.stock}</div></div>

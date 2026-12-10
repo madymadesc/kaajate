@@ -1,10 +1,12 @@
 // Aperçu (A4 jusqu'au ticket 58 mm), impression, export PDF et image
 import { escapeHtml, formatNumber, numberToLetters, loadScript, toast } from "../utils/utils.js";
+import { VENDOR } from "../utils/vendor.js";
+import { isNative, saveBlob } from "../utils/native.js";
 import { TYPES, EXTRA_LINES } from "./docdata.js";
 import { buildBanner, buildPeintureInner, modeleOf, PEINTURE_MODELES } from "./peinture.js";
 
 const CUR = "FCFA";
-const PDF_LIBS = ["https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js", "https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"];
+const PDF_LIBS = [VENDOR.html2canvas, VENDOR.html2pdf];
 const MM_PER_PX = 25.4 / 96;
 
 // Du plus grand au plus petit ; les tickets ont une hauteur libre (rouleau)
@@ -209,6 +211,8 @@ export class PrintPreview {
     }
 
     print() {
+        // l'application Android n'a pas de boîte d'impression : on génère le PDF à ouvrir, partager ou imprimer
+        if (isNative()) { this.exportPdf(this.el.querySelector('[data-act="pdf"]')); return; }
         let st = document.getElementById("page-size");
         if (!st) { st = document.createElement("style"); st.id = "page-size"; document.head.appendChild(st); }
         const [w, h] = this.pageSizeMm();
@@ -223,14 +227,16 @@ export class PrintPreview {
         try {
             for (const u of PDF_LIBS) await loadScript(u);
             const f = FORMATS[this.format];
-            await this.unscaled(page => window.html2pdf().set({
+            await this.unscaled(async page => {
+                const blob = await window.html2pdf().set({
                 margin: f.margin,
-                filename: `${this.doc.reference}-${this.format}.pdf`,
                 image: { type: "jpeg", quality: 0.98 },
                 html2canvas: { scale: 2, useCORS: true, backgroundColor: "#FFFFFF", scrollX: 0, scrollY: 0 },
                 jsPDF: { unit: "mm", format: f.jspdf || this.pageSizeMm(), orientation: "portrait" },
                 pagebreak: { mode: ["avoid-all", "css", "legacy"] }
-            }).from(page).save());
+            }).from(page).outputPdf("blob");
+                await saveBlob(blob, `${this.doc.reference}-${this.format}.pdf`);
+            });
             toast(`PDF ${f.label} exporté`, 2500, "success");
         } catch (e) {
             toast("Export PDF impossible : " + e.message, 4000, "error");
@@ -248,14 +254,7 @@ export class PrintPreview {
             await this.unscaled(async page => {
                 const canvas = await window.html2canvas(page, { scale: 2, useCORS: true, backgroundColor: "#FFFFFF", scrollX: 0, scrollY: 0 });
                 const blob = await new Promise(r => canvas.toBlob(r, "image/png"));
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement("a");
-                a.href = url;
-                a.download = `${this.doc.reference}-${this.format}.png`;
-                document.body.appendChild(a);
-                a.click();
-                a.remove();
-                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                await saveBlob(blob, `${this.doc.reference}-${this.format}.png`);
             });
             toast(`Image ${FORMATS[this.format].label} exportée`, 2500, "success");
         } catch (e) {

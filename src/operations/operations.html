@@ -9,13 +9,16 @@
     <div class="summary-sub" id="op-sums"></div>
   </div>
   <input type="text" id="op-search" class="input" placeholder="Rechercher (client, référence, montant)..." />
-  <div class="filters">
-    <select id="op-service" class="input"></select>
-    <div class="date-range">
-      <div class="field"><label for="op-from">Du</label><input id="op-from" class="input" type="date" /></div>
-      <div class="field"><label for="op-to">Au</label><input id="op-to" class="input" type="date" /></div>
+  <details class="fold filters-fold">
+    <summary><span>Filtres</span><small id="op-filter-note">service, dates</small></summary>
+    <div class="fold-body">
+      <select id="op-service" class="input"></select>
+      <div class="date-range">
+        <div class="field"><label for="op-from">Du</label><input id="op-from" class="input" type="date" /></div>
+        <div class="field"><label for="op-to">Au</label><input id="op-to" class="input" type="date" /></div>
+      </div>
+      <button id="op-clear" class="button-outline small hidden"><i class="fas fa-times"></i> Effacer les filtres</button>
     </div>
-    <button id="op-clear" class="button-outline small hidden"><i class="fas fa-times"></i> Effacer les filtres</button>
-  </div>
+  </details>
   <div id="op-list" class="list"></div>
 </div>
