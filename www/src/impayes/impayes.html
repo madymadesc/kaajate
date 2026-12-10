@@ -1,0 +1,80 @@
+<header class="app-header">
+  <div id="btn-retour" class="menu-toggle"><i class="fas fa-arrow-left retour-icon" title="Retour"></i></div>
+  <h1 class="app-title">Impayés</h1>
+</header>
+<div class="app-container">
+
+  <!-- Liste des clients -->
+  <section id="imp-main">
+    <div class="summary">
+      <div class="summary-label" id="imp-label">Reste à recevoir</div>
+      <div class="summary-value" id="imp-remaining">0 FCFA</div>
+      <div class="summary-sub" id="imp-paid">Déjà encaissé : 0 FCFA</div>
+      <i id="imp-add" class="fas fa-plus-circle add-icon" title="Nouvel impayé"></i>
+    </div>
+    <div id="imp-filters" class="chips">
+      <button class="chip active" data-f="cours">En cours</button>
+      <button class="chip" data-f="soldes">Soldés</button>
+      <button class="chip" data-f="tous">Tous</button>
+    </div>
+    <input type="text" id="imp-search" class="input" placeholder="Rechercher un client..." />
+    <div id="imp-list" class="list"></div>
+  </section>
+
+  <!-- Détail d'un client -->
+  <section id="imp-detail" class="hidden">
+    <div class="btn-client">
+      <i id="imp-back" class="fas fa-arrow-left retour-icon"></i>
+      <span id="imp-client-name"></span>
+    </div>
+    <div class="debt-hero">
+      <div class="debt-hero-label">Reste à payer</div>
+      <div class="debt-hero-value" id="imp-hero-remaining">0 FCFA</div>
+      <div class="progress"><span id="imp-hero-bar"></span></div>
+      <div class="debt-hero-sub" id="imp-hero-sub"></div>
+      <div class="popup-actions">
+        <button id="imp-pay-client" class="button"><i class="fas fa-hand-holding-usd"></i> Encaisser un paiement</button>
+        <button id="imp-add-line" class="button-outline"><i class="fas fa-plus"></i> Nouvelle dette</button>
+      </div>
+    </div>
+    <h2 class="section-title">Dettes</h2>
+    <div id="imp-lines" class="list"></div>
+  </section>
+
+  <!-- Nouvelle dette / modification -->
+  <div id="imp-form" class="popup hidden">
+    <div class="popup-box">
+      <i id="imp-form-close" class="fas fa-times close-icon" title="Fermer"></i>
+      <h3 id="imp-form-title">Nouvel impayé</h3>
+      <div class="field"><label for="imp-client">Client *</label><input id="imp-client" class="input" type="text" list="imp-clients" />
+        <datalist id="imp-clients"></datalist></div>
+      <div class="field"><label for="imp-amount">Montant dû (FCFA) *</label><input id="imp-amount" class="input" type="number" min="1" step="1" inputmode="numeric" /></div>
+      <div class="field"><label for="imp-date">Date</label><input id="imp-date" class="input" type="date" /></div>
+      <div class="field"><label for="imp-reason">Motif</label><textarea id="imp-reason" class="input" rows="2"></textarea></div>
+      <button id="imp-form-save" class="button"><i class="fas fa-save"></i> Enregistrer</button>
+    </div>
+  </div>
+
+  <!-- Paiement -->
+  <div id="imp-pay" class="popup hidden">
+    <div class="popup-box">
+      <i id="imp-pay-close" class="fas fa-times close-icon" title="Fermer"></i>
+      <h3 id="imp-pay-title">Encaisser un paiement</h3>
+      <div class="doc-total"><span>Reste à payer</span><span id="imp-pay-remaining">0 FCFA</span></div>
+      <div class="field"><label for="imp-pay-amount">Montant reçu (FCFA) *</label><input id="imp-pay-amount" class="input" type="number" min="1" step="1" inputmode="numeric" /></div>
+      <div id="imp-pay-after" class="item-sub"></div>
+      <div class="field"><label for="imp-pay-date">Date</label><input id="imp-pay-date" class="input" type="date" /></div>
+      <div class="field"><label for="imp-pay-note">Note</label><input id="imp-pay-note" class="input" type="text" placeholder="Ex : paiement Orange Money" /></div>
+      <label class="switch-row"><span>Ajouter au chiffre d'affaires</span><input id="imp-pay-ca" type="checkbox" /></label>
+      <button id="imp-pay-save" class="button"><i class="fas fa-check"></i> Valider le paiement</button>
+    </div>
+  </div>
+
+  <!-- Détail d'une dette -->
+  <div id="imp-line" class="popup hidden">
+    <div class="popup-box">
+      <i id="imp-line-close" class="fas fa-times close-icon" title="Fermer"></i>
+      <div id="imp-line-body"></div>
+    </div>
+  </div>
+</div>

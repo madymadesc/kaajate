@@ -1,0 +1,59 @@
+<header class="app-header">
+  <div id="btn-retour" class="menu-toggle"><i class="fas fa-arrow-left retour-icon" title="Retour"></i></div>
+  <h1 class="app-title" id="doc-title">Documents</h1>
+</header>
+<div class="app-container">
+  <div id="doc-form" class="panel">
+      <h3 id="doc-form-title">Nouveau document</h3>
+
+      <div class="field" id="f-group-wrap">
+        <label for="f-group">Type de reçu *</label>
+        <select id="f-group" class="input"></select>
+      </div>
+
+      <div id="f-quick" class="field hidden">
+        <label for="f-quick-text">Saisie rapide : collez le texte reçu</label>
+        <textarea id="f-quick-text" class="input" rows="4" placeholder="Collez ici le texte du reçu ISAGO (n'importe quel format)"></textarea>
+        <button id="f-quick-btn" type="button" class="button-outline"><i class="fas fa-magic"></i> Remplir automatiquement</button>
+      </div>
+
+      <div id="f-group-fields" class="form-stack"></div>
+
+      <div id="f-standard" class="form-stack">
+        <div class="field" id="f-typeRecu-wrap">
+          <label for="f-typeRecu">Type de reçu</label>
+          <input id="f-typeRecu" class="input" type="text" placeholder="Ex : Reçu divers, Vente…" />
+        </div>
+        <div class="field"><label for="f-client">Client *</label><input id="f-client" class="input" type="text" placeholder="Nom du client" /></div>
+        <label>Articles</label>
+        <div id="f-articles" class="doc-lines"></div>
+        <button id="f-add-article" type="button" class="button-outline"><i class="fas fa-plus"></i> Ajouter un article</button>
+      </div>
+
+      <div id="f-totals" class="doc-totals"></div>
+      <details class="fold" id="f-options">
+        <summary><span>Options du document</span><small>en-tête, date, signatures</small></summary>
+        <div class="fold-body">
+          <div class="field"><label for="f-entete">En-tête et pied de page</label><select id="f-entete" class="input"></select></div>
+          <div class="field"><label for="f-date">Date</label><input id="f-date" class="input" type="date" /></div>
+          <div id="f-std-options" class="form-stack">
+        <label>Lignes supplémentaires</label>
+        <div id="f-extras" class="doc-lines"></div>
+        <div class="extra-add">
+          <select id="f-extra-type" class="input"></select>
+          <button id="f-add-extra" type="button" class="button-outline"><i class="fas fa-plus"></i> Ajouter</button>
+        </div>
+        <label class="switch-row"><span>Appliquer la TVA (<b id="f-tva-rate">18</b> %)</span><input id="f-tva" type="checkbox" /></label>
+          </div>
+          <label class="switch-row"><span>Zones de signature</span><input id="f-sig" type="checkbox" /></label>
+          <div id="f-sig-fields" class="form-stack hidden">
+            <div class="field"><label for="f-sig-left">Signature à gauche</label><input id="f-sig-left" class="input" type="text" placeholder="Ex : Le client" /></div>
+            <div class="field"><label for="f-sig-right">Signature à droite</label><input id="f-sig-right" class="input" type="text" placeholder="Ex : Le vendeur" /></div>
+          </div>
+        </div>
+      </details>
+      <button id="f-save" class="button"><i class="fas fa-save"></i> Enregistrer</button>
+  </div>
+  <a href="#operations" class="button-outline see-all"><i class="fas fa-history"></i> Voir l'historique des opérations</a>
+  <p class="item-sub center" id="doc-hint"></p>
+</div>

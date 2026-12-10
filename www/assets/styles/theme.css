@@ -1,0 +1,80 @@
+/* ===== KaaJate : couleurs et base (aplats, sans dégradés) ===== */
+:root {
+  --header: #34344f;
+  --on-header: #ffffff;
+  --primary: #2c6a6e;
+  --primary-strong: #1f5256;
+  --primary-soft: #e4eeee;
+  --on-primary: #ffffff;
+  --accent: #e8650e;
+  --success: #1f7a4d;
+  --danger: #c0392b;
+  --danger-soft: #fbe9e7;
+  --warning: #b45309;
+  --warning-soft: #fdf0dc;
+  --info: #2b6cb0;
+
+  --bg: #f3f4f6;
+  --surface: #ffffff;
+  --surface-2: #f7f8fa;
+  --text: #1d1f27;
+  --muted: #646b78;
+  --border: #dcdfe5;
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+[data-theme="dark"] {
+  --header: #1c1d2b;
+  --primary: #5fb0b5;
+  --primary-strong: #4a9a9f;
+  --primary-soft: rgba(95, 176, 181, .15);
+  --on-primary: #08201f;
+  --accent: #f08a3c;
+  --success: #4cc38a;
+  --danger: #ef7b6e;
+  --danger-soft: rgba(239, 123, 110, .15);
+  --warning: #f0a95a;
+  --warning-soft: rgba(240, 169, 90, .14);
+  --info: #6aa7e8;
+
+  --bg: #12131a;
+  --surface: #1b1c26;
+  --surface-2: #22232f;
+  --text: #e7e8ee;
+  --muted: #9a9eab;
+  --border: #2d2f3d;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { color-scheme: light; }
+[data-theme="dark"] { color-scheme: dark; }
+
+body {
+  font-family: var(--font);
+  font-size: 15px;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.45;
+  min-height: 100vh;
+}
+h1, h2, h3 { line-height: 1.25; color: var(--text); font-weight: 600; }
+a { color: var(--primary); text-decoration: none; }
+.hidden { display: none !important; }
+
+/* ===== Connexion ===== */
+.login-page { min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; background: var(--header); }
+.login-wrapper { width: 100%; max-width: 380px; }
+.login-box { display: flex; flex-direction: column; gap: 12px; padding: 26px 20px; background: var(--surface); border-radius: var(--radius-lg); }
+.login-logo { display: block; height: 76px; width: auto; margin: 0 auto; }
+.brand-title { text-align: center; font-size: 1.5rem; font-weight: 700; color: var(--text); }
+.login-subtitle { text-align: center; font-size: .9rem; color: var(--muted); margin-bottom: 4px; }
+.login-button { width: 100%; padding: 12px; font: inherit; font-weight: 600; color: var(--on-primary); background: var(--primary); border: 1px solid var(--primary); border-radius: var(--radius-md); cursor: pointer; }
+.login-secondary { color: var(--primary); background: transparent; margin-top: 2px; }
+.login-ghost { color: var(--muted); background: transparent; border: 1px solid var(--border); margin-top: 8px; font-weight: 500; }
+.forgot-link { text-align: center; font-size: .88rem; }
+.login-note { font-size: .78rem; color: var(--muted); text-align: center; }
+.login-footer { text-align: center; margin-top: 14px; font-size: .78rem; color: rgba(255, 255, 255, .7); }
