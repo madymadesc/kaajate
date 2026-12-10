@@ -1,5 +1,5 @@
 # KaaJate
-
+Mady mades Camara
 Application de gestion de commerce : ventes, reçus, factures, devis, devis peinture, impayés, épargne, CA et statistiques, contacts, produits, coffre, registre.
 100 % JavaScript (modules natifs) : aucun compilateur. Fonctionne sans compte ; avec un compte Supabase, les données se synchronisent entre appareils.
 
