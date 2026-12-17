@@ -1,10 +1,9 @@
-import { getAuth, signOut, syncNow, syncStatusText } from "../utils/sync.js";
+import { getAuth, signOut } from "../utils/sync.js";
 import { toast, confirmation, navigateTo } from "../utils/utils.js";
 import { SERVICES, cardHtml, getFavorites, setFavorites } from "../utils/services.js";
 import { getOperations, opItemHtml, enableOpGestures } from "../operations/ops.js";
 export class HomeModule {
     constructor() {
-        this.onSync = (e) => this.setStatus(e.detail);
         this.onPulled = () => { this.renderFavorites(); this.renderRecent(); };
         this.bindMenuToggle();
         this.bindFavorites();
@@ -13,23 +12,15 @@ export class HomeModule {
         this.renderFavorites();
         this.renderRecent();
         this.bindAccount();
-        window.addEventListener("kaajate:sync", this.onSync);
         this.loadUserInfo();
     }
     destroy() {
-        window.removeEventListener("kaajate:sync", this.onSync);
         window.removeEventListener("kaajate:pulled", this.onPulled);
-    }
-    setStatus(text) {
-        const el = document.getElementById("sync-status");
-        if (el)
-            el.textContent = text;
     }
     async loadUserInfo() {
         const auth = await getAuth();
         const name = document.getElementById("username");
         const btn = document.getElementById("logout");
-        const syncBtn = document.getElementById("sync-now");
         const isUser = !!auth && auth.mode === "user";
         if (name)
             name.textContent = isUser ? (auth.email || "Connecté") : "Invité";
@@ -45,9 +36,6 @@ export class HomeModule {
             btn.querySelector("span").textContent = isUser ? "Se déconnecter" : "Se connecter";
         if (btn)
             btn.classList.toggle("is-user", isUser);
-        if (syncBtn)
-            syncBtn.classList.toggle("hidden", !isUser);
-        this.setStatus(await syncStatusText());
     }
     bindAccount() {
         document.getElementById("logout")?.addEventListener("click", async () => {
@@ -65,10 +53,6 @@ export class HomeModule {
                 toast("Déconnecté", 2000, "success");
                 navigateTo("login");
             });
-        });
-        document.getElementById("sync-now")?.addEventListener("click", async () => {
-            const ok = await syncNow();
-            toast(ok ? "Synchronisé " : "Synchronisation impossible", 2500, ok ? "success" : "warning");
         });
     }
     bindMenuToggle() {

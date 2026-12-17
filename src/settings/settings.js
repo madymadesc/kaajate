@@ -4,7 +4,7 @@ import { formatNumber } from "../utils/utils.js";
 import { SERVICES, cardHtml } from "../utils/services.js";
 import { getPrefs, setPrefs } from "../notifications/notifications.js";
 import { saveBlob } from "../utils/native.js";
-import { getTabConfig, setTabConfig, defaultItems, buildTabBar, TAB_CHOICES, TAB_STYLES } from "../utils/tabbar.js";
+import { getTabConfig, setTabConfig, defaultItems, buildTabBar, isTabBarEnabled, setTabBarEnabled, showsTabBar, TAB_CHOICES, TAB_STYLES } from "../utils/tabbar.js";
 import { getLock, applyLock, disableLock, showLockScreen, deviceLockAvailable } from "../utils/lock.js";
 
 const $ = (id) => document.getElementById(id);
@@ -143,6 +143,23 @@ export class SettingsModule {
             if (b) { const c = getTabConfig(); c.style = b.dataset.style; save(c); }
         });
         $("tab-reset").addEventListener("click", () => { save({ count: 4, style: "classic", items: defaultItems(4) }); toast("Barre d'onglets rétablie", 2000, "info"); });
+        // activer / désactiver la barre d'onglets
+        const apply = () => {
+            const on = isTabBarEnabled();
+            $("tab-enable").checked = on;
+            $("tab-options").classList.toggle("hidden", !on);
+            const live = document.querySelector("#app > .tab-bar");
+            if (live) live.remove();
+            if (on && showsTabBar("settings")) $("app").insertAdjacentHTML("beforeend", buildTabBar());
+            document.querySelectorAll("#app > .tab-bar .tab-item").forEach(t => t.classList.toggle("active", t.dataset.tab === "settings"));
+        };
+        $("tab-enable").addEventListener("change", (e) => {
+            setTabBarEnabled(e.target.checked);
+            apply();
+            toast(e.target.checked ? "Barre d'onglets activée" : "Barre d'onglets désactivée", 2000, "info");
+        });
+        $("tab-enable").checked = isTabBarEnabled();
+        $("tab-options").classList.toggle("hidden", !isTabBarEnabled());
         this.renderTabBar();
     }
 

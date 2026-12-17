@@ -15,7 +15,7 @@
 }
 .button:active, .button-outline:active, .button-danger:active { opacity: .85; }
 .button { color: var(--on-primary); background: var(--primary); }
-.button-outline { color: var(--primary); background: transparent; }
+.button-outline { color: var(--primary); background: transparent; border: 0; }
 .button-danger { color: #fff; background: var(--danger); border-color: var(--danger); }
 .button:disabled { opacity: .5; }
 .small { padding: 7px 12px; font-size: .85rem; }

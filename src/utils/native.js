@@ -32,3 +32,25 @@ export async function saveBlob(blob, filename) {
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+const isCancel = (e) => e && (e.name === "AbortError" || /cancel/i.test(String(e.message || e)));
+
+/** Ouvre le partage du téléphone avec un fichier (WhatsApp, e-mail, Drive, enregistrer, imprimer...) */
+export async function shareBlob(blob, filename, title) {
+    try {
+        if (isNative()) {
+            const written = await plugin("Filesystem").writeFile({ path: filename, data: await toBase64(blob), directory: "CACHE" });
+            await plugin("Share").share({ title: title || filename, url: written.uri, dialogTitle: "Partager" });
+            return;
+        }
+        const file = new File([blob], filename, { type: blob.type || "application/octet-stream" });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: title || filename });
+            return;
+        }
+    } catch (e) {
+        if (isCancel(e)) return;   // l'utilisateur a fermé le partage
+        throw e;
+    }
+    await saveBlob(blob, filename);   // navigateur sans partage de fichiers (ordinateur) : téléchargement
+}

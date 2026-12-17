@@ -2,8 +2,14 @@
 
 /* ===== Aperçu d'impression (feuille blanche, A4 / A5) ===== */
 .print-box { max-width: 640px; }
-.format-selector { display: flex; flex-wrap: wrap; gap: 6px; }
-.format-selector .choice { flex: 1 1 28%; flex-direction: row; justify-content: center; gap: 6px; padding: 8px 6px; font-size: .78rem; }
+.format-selector { display: flex; align-items: center; gap: 10px; }
+.format-selector label { flex: none; font-weight: 600; font-size: .9rem; }
+.format-selector .input { flex: 1; }
+.share-btn { flex: none; width: 48px; height: 48px; padding: 0; display: grid; place-items: center; font-size: 1.2rem; color: var(--on-primary); background: var(--primary); border: 0; border-radius: 50%; cursor: pointer; }
+.share-btn:active { opacity: .85; }
+.share-btn:disabled { opacity: .5; }
+.popup-actions.share-row { align-items: center; justify-content: center; }
+.popup-actions.share-row > .share-btn { flex: none; }
 .print-scroll { flex: none; overflow: hidden; border-radius: var(--radius-md); background: #cbd5d3; padding: 0; }
 [data-theme="dark"] .print-scroll { background: #0b1211; }
 .print-fit { position: relative; }

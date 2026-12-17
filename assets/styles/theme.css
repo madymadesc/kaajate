@@ -73,8 +73,8 @@ a { color: var(--primary); text-decoration: none; }
 .brand-title { text-align: center; font-size: 1.5rem; font-weight: 700; color: var(--text); }
 .login-subtitle { text-align: center; font-size: .9rem; color: var(--muted); margin-bottom: 4px; }
 .login-button { width: 100%; padding: 12px; font: inherit; font-weight: 600; color: var(--on-primary); background: var(--primary); border: 1px solid var(--primary); border-radius: var(--radius-md); cursor: pointer; }
-.login-secondary { color: var(--primary); background: transparent; margin-top: 2px; }
-.login-ghost { color: var(--muted); background: transparent; border: 1px solid var(--border); margin-top: 8px; font-weight: 500; }
+.login-secondary { color: var(--primary); background: transparent; border: 0; margin-top: 2px; }
+.login-ghost { color: var(--muted); background: transparent; border: 0; margin-top: 8px; font-weight: 500; }
 .forgot-link { text-align: center; font-size: .88rem; }
 .login-note { font-size: .78rem; color: var(--muted); text-align: center; }
 .login-footer { text-align: center; margin-top: 14px; font-size: .78rem; color: rgba(255, 255, 255, .7); }

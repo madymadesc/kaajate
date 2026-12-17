@@ -4,8 +4,10 @@ import { initAutoSync } from "./src/utils/sync.js";
 import { initNotifications } from "./src/notifications/notifications.js";
 import { applyTheme } from "./src/utils/utils.js";
 import { initLock } from "./src/utils/lock.js";
+import { applyTabBarState } from "./src/utils/tabbar.js";
 
 applyTheme();
+applyTabBarState();
 initLock();
 window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
 

@@ -32,6 +32,17 @@ export function getTabConfig() {
 }
 export const setTabConfig = (c) => localStorage.setItem(KEY, JSON.stringify(c));
 
+/** Barre d'onglets activée (par défaut) ou désactivée */
+export const isTabBarEnabled = () => localStorage.getItem("tabbarOn") !== "0";
+export function setTabBarEnabled(on) {
+    localStorage.setItem("tabbarOn", on ? "1" : "0");
+    applyTabBarState();
+}
+/** Marque la page (réserve ou non la place de la barre en bas) */
+export function applyTabBarState() {
+    document.documentElement.dataset.tabbar = isTabBarEnabled() ? "on" : "off";
+}
+
 export function buildTabBar() {
     const c = getTabConfig();
     return `<nav class="tab-bar" data-style="${c.style}" data-count="${c.count}">${c.items.map(r => {
@@ -40,4 +51,4 @@ export function buildTabBar() {
     }).join("")}</nav>`;
 }
 /** La barre s'affiche sur Accueil, Menu et sur les services choisis */
-export const showsTabBar = (route) => route === "home" || route === "menu" || getTabConfig().items.includes(route);
+export const showsTabBar = (route) => isTabBarEnabled() && (route === "home" || route === "menu" || getTabConfig().items.includes(route));

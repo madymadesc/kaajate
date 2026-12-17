@@ -1,7 +1,7 @@
-// Aperçu (A4 jusqu'au ticket 58 mm), impression, export PDF et image
+// Aperçu (A4 jusqu'au ticket 58 mm) et partage du document en PDF
 import { escapeHtml, formatNumber, numberToLetters, loadScript, toast } from "../utils/utils.js";
 import { VENDOR } from "../utils/vendor.js";
-import { isNative, saveBlob } from "../utils/native.js";
+import { shareBlob } from "../utils/native.js";
 import { TYPES, EXTRA_LINES } from "./docdata.js";
 import { buildBanner, buildPeintureInner, modeleOf, PEINTURE_MODELES } from "./peinture.js";
 
@@ -149,32 +149,30 @@ export class PrintPreview {
         this.el.innerHTML = `
           <div class="popup-box print-box">
             <i class="fas fa-times close-icon no-print" data-act="close" title="Fermer"></i>
-            <h3 class="no-print">Aperçu et impression</h3>
-            <div class="format-selector no-print">${Object.entries(FORMATS).map(([k, f]) =>
-                `<button class="choice" data-format="${k}"><i class="fas ${k[0] === "T" ? "fa-receipt" : "fa-file-alt"}"></i><span>${f.label}</span></button>`).join("")}</div>
-            <div class="print-scroll"><div class="print-fit" id="print-fit"></div></div>
-            <div class="popup-actions no-print">
-              <button class="button" data-act="print"><i class="fas fa-print"></i> Imprimer</button>
-              <button class="button-outline" data-act="pdf"><i class="fas fa-file-pdf"></i> PDF</button>
-              <button class="button-outline" data-act="img"><i class="fas fa-image"></i> Image</button>
+            <h3 class="no-print">Aperçu</h3>
+            <div class="format-selector no-print">
+              <label for="print-format">Format</label>
+              <select id="print-format" class="input" data-format-select>${Object.entries(FORMATS).map(([k, f]) =>
+                `<option value="${k}">${f.label}</option>`).join("")}</select>
             </div>
-            <div class="popup-actions no-print">
+            <div class="print-scroll"><div class="print-fit" id="print-fit"></div></div>
+            <div class="popup-actions share-row no-print">
               <button class="button-outline hidden" data-act="convert"><i class="fas fa-file-invoice-dollar"></i> Créer la facture</button>
+              <button class="share-btn" data-act="share" title="Partager" aria-label="Partager"><i class="fas fa-share-alt"></i></button>
             </div>
           </div>`;
         document.body.appendChild(this.el);
+        this.el.addEventListener("change", (e) => {
+            const sel = e.target.closest("[data-format-select]");
+            if (sel && FORMATS[sel.value]) { this.format = sel.value; localStorage.setItem("printFormat", this.format); this.render(); }
+        });
         this.el.addEventListener("click", (e) => {
-            const fmt = e.target.closest("[data-format]");
             const act = e.target.closest("[data-act]");
-            if (fmt) { this.format = fmt.dataset.format; localStorage.setItem("printFormat", this.format); this.render(); }
-            else if (act) {
-                const a = act.dataset.act;
-                if (a === "close") this.el.classList.add("hidden");
-                else if (a === "print") this.print();
-                else if (a === "pdf") this.exportPdf(act);
-                else if (a === "img") this.exportImage(act);
-                else if (a === "convert") { this.el.classList.add("hidden"); this.opts.onConvert(); }
-            }
+            if (!act) return;
+            const a = act.dataset.act;
+            if (a === "close") this.el.classList.add("hidden");
+            else if (a === "share") this.share(act);
+            else if (a === "convert") { this.el.classList.add("hidden"); this.opts.onConvert(); }
         });
     }
 
@@ -182,7 +180,7 @@ export class PrintPreview {
 
     render() {
         this.el.querySelector("#print-fit").innerHTML = buildDocHtml(this.doc, this.entete, this.format);
-        this.el.querySelectorAll("[data-format]").forEach(b => b.classList.toggle("active", b.dataset.format === this.format));
+        this.el.querySelector("[data-format-select]").value = this.format;
         this.fit();
     }
 
@@ -210,17 +208,8 @@ export class PrintPreview {
         return [f.w, f.h || Math.ceil(this.page().offsetHeight * MM_PER_PX) + f.margin * 2];
     }
 
-    print() {
-        // l'application Android n'a pas de boîte d'impression : on génère le PDF à ouvrir, partager ou imprimer
-        if (isNative()) { this.exportPdf(this.el.querySelector('[data-act="pdf"]')); return; }
-        let st = document.getElementById("page-size");
-        if (!st) { st = document.createElement("style"); st.id = "page-size"; document.head.appendChild(st); }
-        const [w, h] = this.pageSizeMm();
-        st.textContent = `@page { size: ${w}mm ${h}mm; margin: 0; }`;
-        window.print();
-    }
-
-    async exportPdf(btn) {
+    /** Génère le PDF puis ouvre le partage du téléphone (WhatsApp, e-mail, enregistrer, imprimer...) */
+    async share(btn) {
         const old = btn.innerHTML;
         btn.disabled = true;
         btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i>`;
@@ -229,36 +218,16 @@ export class PrintPreview {
             const f = FORMATS[this.format];
             await this.unscaled(async page => {
                 const blob = await window.html2pdf().set({
-                margin: f.margin,
-                image: { type: "jpeg", quality: 0.98 },
-                html2canvas: { scale: 2, useCORS: true, backgroundColor: "#FFFFFF", scrollX: 0, scrollY: 0 },
-                jsPDF: { unit: "mm", format: f.jspdf || this.pageSizeMm(), orientation: "portrait" },
-                pagebreak: { mode: ["avoid-all", "css", "legacy"] }
-            }).from(page).outputPdf("blob");
-                await saveBlob(blob, `${this.doc.reference}-${this.format}.pdf`);
+                    margin: f.margin,
+                    image: { type: "jpeg", quality: 0.98 },
+                    html2canvas: { scale: 2, useCORS: true, backgroundColor: "#FFFFFF", scrollX: 0, scrollY: 0 },
+                    jsPDF: { unit: "mm", format: f.jspdf || this.pageSizeMm(), orientation: "portrait" },
+                    pagebreak: { mode: ["avoid-all", "css", "legacy"] }
+                }).from(page).outputPdf("blob");
+                await shareBlob(blob, `${this.doc.reference}-${this.format}.pdf`, this.doc.reference);
             });
-            toast(`PDF ${f.label} exporté`, 2500, "success");
         } catch (e) {
-            toast("Export PDF impossible : " + e.message, 4000, "error");
-        }
-        btn.disabled = false;
-        btn.innerHTML = old;
-    }
-
-    async exportImage(btn) {
-        const old = btn.innerHTML;
-        btn.disabled = true;
-        btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i>`;
-        try {
-            await loadScript(PDF_LIBS[0]);
-            await this.unscaled(async page => {
-                const canvas = await window.html2canvas(page, { scale: 2, useCORS: true, backgroundColor: "#FFFFFF", scrollX: 0, scrollY: 0 });
-                const blob = await new Promise(r => canvas.toBlob(r, "image/png"));
-                await saveBlob(blob, `${this.doc.reference}-${this.format}.png`);
-            });
-            toast(`Image ${FORMATS[this.format].label} exportée`, 2500, "success");
-        } catch (e) {
-            toast("Export image impossible : " + e.message, 4000, "error");
+            toast("Partage impossible : " + e.message, 4000, "error");
         }
         btn.disabled = false;
         btn.innerHTML = old;
