@@ -40,7 +40,9 @@ export async function shareBlob(blob, filename, title) {
     try {
         if (isNative()) {
             const written = await plugin("Filesystem").writeFile({ path: filename, data: await toBase64(blob), directory: "CACHE" });
-            await plugin("Share").share({ title: title || filename, url: written.uri, dialogTitle: "Partager" });
+            const S = plugin("Share");
+            try { await S.share({ title: title || filename, files: [written.uri], dialogTitle: "Partager" }); }
+            catch (e) { if (isCancel(e)) return; await S.share({ title: title || filename, url: written.uri, dialogTitle: "Partager" }); }
             return;
         }
         const file = new File([blob], filename, { type: blob.type || "application/octet-stream" });

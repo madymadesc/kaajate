@@ -10,14 +10,15 @@ Le projet contient déjà tout le nécessaire : `package.json`, `capacitor.confi
 Chaque `push` sur la branche `main` reconstruit l'APK automatiquement.
 
 ## Ce que fait le workflow
-Prépare le site (`npm run www`) avec les bibliothèques embarquées (icônes, lecteur de codes-barres, export PDF : tout fonctionne hors-ligne), crée le projet Android, ajoute les autorisations (caméra, contacts, biométrie), génère les icônes depuis `resources/`, puis compile.
+Prépare le site (`npm run www`) avec les bibliothèques embarquées (icônes, lecteur de codes-barres, export PDF : tout fonctionne hors-ligne), crée le projet Android, ajoute les autorisations (caméra, contacts en lecture/écriture, biométrie, notifications, vibreur), génère les icônes depuis `resources/`, puis compile.
 
 ## Dans l'APK
 - **Déverrouillage** : empreinte, visage ou code du téléphone (plugin biométrique natif), en plus du code PIN.
 - **Contacts du téléphone** : import du répertoire complet (après autorisation).
 - **PDF, images, sauvegardes** : ouverts via le partage Android (enregistrer, WhatsApp, imprimer...).
 - **Impression** : l'APK génère un PDF que vous imprimez depuis votre visionneuse (pas de boîte d'impression dans le navigateur intégré).
-- **Scanner de codes-barres** : caméra du téléphone.
+- **Scanner de codes-barres** : caméra du téléphone, avec bip et vibration à chaque code lu.
+- **Notifications** : plugin natif `@capacitor/local-notifications` ; les rappels à venir sonnent même application fermée (Paramètres > Notifications > alertes sur le téléphone).
 - Le `SUPABASE_URL` / `SUPABASE_KEY` de `src/utils/config.js` sont embarqués dans l'APK.
 
 ## À savoir

@@ -217,13 +217,19 @@ export class PrintPreview {
             for (const u of PDF_LIBS) await loadScript(u);
             const f = FORMATS[this.format];
             await this.unscaled(async page => {
+                // la page fait (largeur du papier - marges) : sinon la marge coupe le côté droit
+                const keep = page.style.cssText;
+                page.style.width = (f.w - 2 * f.margin) + "mm";
+                page.style.minHeight = "0";
+                page.style.boxShadow = "none";
+                if (f.h) page.style.padding = "0";
                 const blob = await window.html2pdf().set({
                     margin: f.margin,
                     image: { type: "jpeg", quality: 0.98 },
-                    html2canvas: { scale: 2, useCORS: true, backgroundColor: "#FFFFFF", scrollX: 0, scrollY: 0 },
+                    html2canvas: { scale: 2, useCORS: true, backgroundColor: "#FFFFFF", scrollX: 0, scrollY: 0, windowWidth: Math.ceil(page.offsetWidth) + 40 },
                     jsPDF: { unit: "mm", format: f.jspdf || this.pageSizeMm(), orientation: "portrait" },
                     pagebreak: { mode: ["avoid-all", "css", "legacy"] }
-                }).from(page).outputPdf("blob");
+                }).from(page).outputPdf("blob").finally(() => { page.style.cssText = keep; });
                 await shareBlob(blob, `${this.doc.reference}-${this.format}.pdf`, this.doc.reference);
             });
         } catch (e) {

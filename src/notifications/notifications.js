@@ -2,6 +2,7 @@
 import { dbAll } from "../utils/db.js";
 import { escapeHtml, formatMoney, navigateTo, parseLocalDate } from "../utils/utils.js";
 import { remainingOf } from "../impayes/dettes.js";
+import { isNative, plugin } from "../utils/native.js";
 
 const PREF_KEY = "notifPrefs", SEEN_KEY = "notifSeen", PUSHED_KEY = "notifPushed";
 const DEFAULT_PREFS = { rappels: true, stock: true, impayes: true, push: false };
@@ -56,7 +57,46 @@ function updateBadge() {
     });
 }
 
+const numId = (s) => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h) % 2000000000 + 1; };
+
+/** Application Android : autorisation puis notifications locales (Notification web indisponible dans l'APK) */
+export async function requestNotifPermission() {
+    if (isNative()) {
+        const L = plugin("LocalNotifications");
+        let perm = await L.checkPermissions();
+        if (perm.display !== "granted") perm = await L.requestPermissions();
+        return perm.display === "granted";
+    }
+    if (!("Notification" in window)) return false;
+    return (await Notification.requestPermission()) === "granted";
+}
+const pushAllowed = async () => {
+    if (isNative()) { try { return (await plugin("LocalNotifications").checkPermissions()).display === "granted"; } catch (e) { return false; } }
+    return "Notification" in window && Notification.permission === "granted";
+};
+
+/** Programme les rappels à venir : ils sonnent même si l'application est fermée */
+async function scheduleRappels() {
+    if (!isNative()) return;
+    const L = plugin("LocalNotifications");
+    try {
+        const pending = await L.getPending();
+        if (pending.notifications && pending.notifications.length) await L.cancel({ notifications: pending.notifications.map(n => ({ id: n.id })) });
+        if (!getPrefs().push || !getPrefs().rappels) return;
+        const list = (await dbAll("rappels")).filter(r => parseLocalDate(r.date).getTime() > Date.now());
+        if (!list.length) return;
+        await L.schedule({ notifications: list.slice(0, 60).map(r => ({
+            id: numId("rappel:" + r.id), title: "Rappel", body: r.text,
+            schedule: { at: parseLocalDate(r.date), allowWhileIdle: true }
+        })) });
+    } catch (e) { /* planification impossible */ }
+}
+
 async function systemNotify(n) {
+    if (isNative()) {
+        try { await plugin("LocalNotifications").schedule({ notifications: [{ id: numId(n.id), title: n.title, body: n.text, schedule: { at: new Date(Date.now() + 1000), allowWhileIdle: true } }] }); } catch (e) { /* refusé */ }
+        return;
+    }
     const opts = { body: n.text, icon: "assets/icon/icon-192.png", tag: n.id };
     try {
         if (navigator.serviceWorker && navigator.serviceWorker.controller) {
@@ -67,8 +107,8 @@ async function systemNotify(n) {
     } catch (e) { /* notification système indisponible */ }
 }
 
-function pushNew() {
-    if (!getPrefs().push || !("Notification" in window) || Notification.permission !== "granted") return;
+async function pushNew() {
+    if (!getPrefs().push || !(await pushAllowed())) return;
     const pushed = readList(PUSHED_KEY);
     const fresh = unseen().filter(n => !pushed.includes(n.id));
     fresh.forEach(systemNotify);
@@ -80,6 +120,7 @@ export async function refreshNotifications() {
     try { current = await computeNotifications(); } catch (e) { current = []; }
     updateBadge();
     pushNew();
+    scheduleRappels();
 }
 
 /** Ajoute la cloche en haut à droite de l'en-tête de la page affichée */

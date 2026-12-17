@@ -1,6 +1,7 @@
 import { getAuth, signOut } from "../utils/sync.js";
 import { toast, confirmation, navigateTo } from "../utils/utils.js";
 import { SERVICES, cardHtml, getFavorites, setFavorites } from "../utils/services.js";
+import { HomeSlider } from "./slider.js";
 import { getOperations, opItemHtml, enableOpGestures } from "../operations/ops.js";
 export class HomeModule {
     constructor() {
@@ -9,6 +10,7 @@ export class HomeModule {
         this.bindFavorites();
         enableOpGestures(document.getElementById("recent-list"), (el) => this.recent && this.recent.get(el.dataset.key), () => this.renderRecent());
         window.addEventListener("kaajate:pulled", this.onPulled);
+        this.slider = new HomeSlider();
         this.renderFavorites();
         this.renderRecent();
         this.bindAccount();
@@ -16,6 +18,7 @@ export class HomeModule {
     }
     destroy() {
         window.removeEventListener("kaajate:pulled", this.onPulled);
+        if (this.slider) this.slider.destroy();
     }
     async loadUserInfo() {
         const auth = await getAuth();

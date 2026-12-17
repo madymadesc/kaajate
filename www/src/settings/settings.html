@@ -47,13 +47,29 @@
   </details>
 
   <details class="fold" data-acc>
+    <summary><span><i class="fas fa-images"></i>Accueil</span><small>bandeau d'informations</small></summary>
+    <div class="fold-body">
+    <label class="switch-row"><span>Afficher le bandeau d'informations</span><input id="hs-enabled" type="checkbox" /></label>
+    <div id="hs-options" class="form-stack">
+      <div class="field"><label for="hs-position">Position</label>
+        <select id="hs-position" class="input"><option value="before">Avant les favoris</option><option value="after">Après les favoris</option></select></div>
+      <div class="field"><label for="hs-max">Nombre de pages (maximum)</label>
+        <select id="hs-max" class="input"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+      <label class="switch-row"><span>Défilement automatique</span><input id="hs-autoplay" type="checkbox" /></label>
+      <p>Informations à afficher :</p>
+      <div id="hs-types"></div>
+    </div>
+    </div>
+  </details>
+
+  <details class="fold" data-acc>
     <summary><span><i class="fas fa-bell"></i>Notifications</span><small>alertes de la cloche</small></summary>
     <div class="fold-body">
     <p>Choisissez ce qui apparaît dans la cloche en haut à droite.</p>
     <label class="switch-row"><span>Rappels à venir ou en retard</span><input id="np-rappels" type="checkbox" /></label>
     <label class="switch-row"><span>Stock faible ou rupture</span><input id="np-stock" type="checkbox" /></label>
     <label class="switch-row"><span>Impayés de plus de 30 jours</span><input id="np-impayes" type="checkbox" /></label>
-    <label class="switch-row"><span>Alertes sur le téléphone (application ouverte)</span><input id="np-push" type="checkbox" /></label>
+    <label class="switch-row"><span>Alertes sur le téléphone (notifications Android)</span><input id="np-push" type="checkbox" /></label>
     </div>
   </details>
 

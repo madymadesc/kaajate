@@ -190,7 +190,7 @@ export class ContactModule {
                 const added = this.mergeDevice(list);
                 await this.saveDevice();
                 toast(`${added} contact(s) importé(s) du téléphone`, 3000, "success");
-            } catch (e) { toast("Impossible de lire les contacts du téléphone", 3500, "error"); }
+            } catch (e) { toast("Impossible de lire les contacts du téléphone" + (e && e.message ? " : " + e.message : ""), 5000, "error"); }
             return;
         }
         try {

@@ -2,7 +2,8 @@ import { toast, confirmation, applyTheme, todayStr, getDocSettings, setDocSettin
 import { STORES, dbAll, dbPut, dbDelete } from "../utils/db.js";
 import { formatNumber } from "../utils/utils.js";
 import { SERVICES, cardHtml } from "../utils/services.js";
-import { getPrefs, setPrefs } from "../notifications/notifications.js";
+import { getPrefs, setPrefs, requestNotifPermission } from "../notifications/notifications.js";
+import { getSliderPrefs, setSliderPrefs, SLIDE_TYPES } from "../home/slider.js";
 import { saveBlob } from "../utils/native.js";
 import { getTabConfig, setTabConfig, defaultItems, buildTabBar, isTabBarEnabled, setTabBarEnabled, showsTabBar, TAB_CHOICES, TAB_STYLES } from "../utils/tabbar.js";
 import { getLock, applyLock, disableLock, showLockScreen, deviceLockAvailable } from "../utils/lock.js";
@@ -70,6 +71,7 @@ export class SettingsModule {
         this.bindTabBar();
         this.bindDocSettings();
         this.bindNotifications();
+        this.bindSlider();
         this.bindLock();
         $("export-btn").addEventListener("click", () => this.exportData());
         $("import-btn").addEventListener("click", () => $("import-file").click());
@@ -224,6 +226,26 @@ export class SettingsModule {
         });
     }
 
+    /* ----- bandeau d'informations de l'accueil ----- */
+    bindSlider() {
+        const p = getSliderPrefs();
+        $("hs-enabled").checked = p.enabled;
+        $("hs-position").value = p.position;
+        $("hs-max").value = String(p.max);
+        $("hs-autoplay").checked = p.autoplay;
+        $("hs-types").innerHTML = SLIDE_TYPES.map(t => `<label class="switch-row"><span>${t.label}</span><input type="checkbox" data-type="${t.key}" ${p.types[t.key] ? "checked" : ""} /></label>`).join("");
+        const sync = () => $("hs-options").classList.toggle("hidden", !$("hs-enabled").checked);
+        const save = () => {
+            const types = {};
+            document.querySelectorAll("#hs-types input").forEach(i => { types[i.dataset.type] = i.checked; });
+            setSliderPrefs({ enabled: $("hs-enabled").checked, position: $("hs-position").value, max: Number($("hs-max").value), autoplay: $("hs-autoplay").checked, types });
+            sync();
+        };
+        ["hs-enabled", "hs-position", "hs-max", "hs-autoplay"].forEach(id => $(id).addEventListener("change", save));
+        $("hs-types").addEventListener("change", save);
+        sync();
+    }
+
     /* ----- notifications ----- */
     bindNotifications() {
         const prefs = getPrefs();
@@ -232,9 +254,9 @@ export class SettingsModule {
             box.checked = !!prefs[key];
             box.addEventListener("change", async () => {
                 if (key === "push" && box.checked) {
-                    if (!("Notification" in window)) { toast("Non pris en charge sur ce navigateur", 3000, "warning"); box.checked = false; return; }
-                    const perm = await Notification.requestPermission();
-                    if (perm !== "granted") { toast("Autorisation refusée", 3000, "warning"); box.checked = false; return; }
+                    let ok = false;
+                    try { ok = await requestNotifPermission(); } catch (e) { ok = false; }
+                    if (!ok) { toast("Autorisation refusée : activez les notifications de KaaJate dans les réglages Android", 4500, "warning"); box.checked = false; return; }
                 }
                 const next = getPrefs();
                 next[key] = box.checked;

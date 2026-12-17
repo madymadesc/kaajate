@@ -23,14 +23,14 @@ const randomBytes = (n) => crypto.getRandomValues(new Uint8Array(n));
 /** Vrai si le téléphone peut vérifier l'utilisateur (empreinte, visage ou code d'écran) */
 export async function deviceLockAvailable() {
     if (isNative()) {   // application Android : empreinte, visage ou code du téléphone
-        try { const r = await plugin("BiometricAuth").checkBiometry(); return !!(r.isAvailable || r.deviceIsSecure); } catch (e) { return false; }
+        try { const r = await plugin("BiometricAuthNative").checkBiometry(); return !!(r.isAvailable || r.deviceIsSecure); } catch (e) { return false; }
     }
     try {
         return !!(window.isSecureContext && window.PublicKeyCredential && await window.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable());
     } catch (e) { return false; }
 }
 
-const nativeAuth = () => plugin("BiometricAuth").authenticate({ reason: "Déverrouiller KaaJate", cancelTitle: "Annuler", allowDeviceCredential: true, androidTitle: "KaaJate", androidSubtitle: "Vérifiez votre identité" });
+const nativeAuth = () => plugin("BiometricAuthNative").internalAuthenticate({ reason: "Déverrouiller KaaJate", cancelTitle: "Annuler", allowDeviceCredential: true, androidTitle: "KaaJate", androidSubtitle: "Vérifiez votre identité" });
 
 async function createCredential() {
     if (isNative()) { await nativeAuth(); return "native"; }
@@ -82,6 +82,7 @@ export async function disableLock() {
 }
 
 let showing = null;
+let resolveHidden = () => {};
 
 /** Affiche l'écran de verrouillage ; la promesse vaut true une fois déverrouillé (false si annulé) */
 export function showLockScreen({ cancelable = false } = {}) {
@@ -105,7 +106,7 @@ export function showLockScreen({ cancelable = false } = {}) {
           </div>`;
         document.body.appendChild(el);
         const status = el.querySelector(".lock-status");
-        const done = (ok) => { el.remove(); showing = null; resolve(ok); };
+        const done = (ok) => { el.remove(); showing = null; resolveHidden(); resolve(ok); };
         let busy = false;
 
         const tryDevice = async () => {
@@ -139,7 +140,9 @@ export function showLockScreen({ cancelable = false } = {}) {
 export function initLock() {
     if (getLock()) showLockScreen();
     let hiddenAt = 0;
+    resolveHidden = () => { hiddenAt = 0; };
     document.addEventListener("visibilitychange", () => {
+        if (showing) return;   // l'invite du téléphone passe l'application en arrière-plan : ne pas reverrouiller
         if (document.hidden) { hiddenAt = Date.now(); return; }
         const cfg = getLock();
         if (cfg && cfg.delay >= 0 && hiddenAt && Date.now() - hiddenAt >= cfg.delay * 60000) showLockScreen();
