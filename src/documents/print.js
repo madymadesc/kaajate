@@ -1,4 +1,4 @@
-// Aperçu (A4 jusqu'au ticket 58 mm) et partage du document en PDF
+// Aperçu (A4 jusqu'au ticket 58 mm) et partage du document en image
 import { escapeHtml, formatNumber, numberToLetters, loadScript, toast } from "../utils/utils.js";
 import { VENDOR } from "../utils/vendor.js";
 import { shareBlob } from "../utils/native.js";
@@ -6,7 +6,6 @@ import { TYPES, EXTRA_LINES } from "./docdata.js";
 import { buildBanner, buildPeintureInner, modeleOf, PEINTURE_MODELES } from "./peinture.js";
 
 const CUR = "FCFA";
-const PDF_LIBS = [VENDOR.html2canvas, VENDOR.html2pdf];
 const MM_PER_PX = 25.4 / 96;
 
 // Du plus grand au plus petit ; les tickets ont une hauteur libre (rouleau)
@@ -208,32 +207,23 @@ export class PrintPreview {
         return [f.w, f.h || Math.ceil(this.page().offsetHeight * MM_PER_PX) + f.margin * 2];
     }
 
-    /** Génère le PDF puis ouvre le partage du téléphone (WhatsApp, e-mail, enregistrer, imprimer...) */
+    /** Génère l'image du document puis ouvre le partage du téléphone (WhatsApp, e-mail, enregistrer...) */
     async share(btn) {
         const old = btn.innerHTML;
         btn.disabled = true;
         btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i>`;
         try {
-            for (const u of PDF_LIBS) await loadScript(u);
-            const f = FORMATS[this.format];
+            await loadScript(VENDOR.html2canvas);
             await this.unscaled(async page => {
-                // la page fait (largeur du papier - marges) : sinon la marge coupe le côté droit
-                const keep = page.style.cssText;
-                page.style.width = (f.w - 2 * f.margin) + "mm";
-                page.style.minHeight = "0";
-                page.style.boxShadow = "none";
-                if (f.h) page.style.padding = "0";
-                const blob = await window.html2pdf().set({
-                    margin: f.margin,
-                    image: { type: "jpeg", quality: 0.98 },
-                    html2canvas: { scale: 2, useCORS: true, backgroundColor: "#FFFFFF", scrollX: 0, scrollY: 0, windowWidth: Math.ceil(page.offsetWidth) + 40 },
-                    jsPDF: { unit: "mm", format: f.jspdf || this.pageSizeMm(), orientation: "portrait" },
-                    pagebreak: { mode: ["avoid-all", "css", "legacy"] }
-                }).from(page).outputPdf("blob").finally(() => { page.style.cssText = keep; });
-                await shareBlob(blob, `${this.doc.reference}-${this.format}.pdf`, this.doc.reference);
+                const canvas = await window.html2canvas(page, {
+                    scale: 2, useCORS: true, backgroundColor: "#FFFFFF", scrollX: 0, scrollY: 0,
+                    windowWidth: Math.ceil(page.scrollWidth) + 40
+                });
+                const blob = await new Promise((res, rej) => canvas.toBlob(b => b ? res(b) : rej(new Error("image vide")), "image/png"));
+                await shareBlob(blob, `${this.doc.reference}-${this.format}.png`, this.doc.reference);
             });
         } catch (e) {
-            toast("Partage impossible : " + e.message, 4000, "error");
+            toast("Partage impossible : " + (e && e.message ? e.message : e), 5000, "error");
         }
         btn.disabled = false;
         btn.innerHTML = old;

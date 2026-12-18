@@ -20,7 +20,7 @@ Voir `ANDROID.md` : Capacitor + GitHub Actions, sans ordinateur.
 - **Formulaires directs** : Vente, Reçu, Facture, Devis, Devis peinture, Registre, Reçus rapides (ISAGO, EDM/SOMAGEP). L'historique, la modification et la suppression se font dans **Opérations** (toucher = détail, glisser à gauche = modifier, à droite = supprimer).
 - **Paramètres** (blocs repliables) : apparence (mode, couleur, style des cartes), barre d'onglets (activable/désactivable, 3 à 5 icônes, 3 styles), documents (sigle, TVA, éléments par page), notifications, sécurité (empreinte / visage / code du téléphone et/ou code PIN), sauvegarde, suppression par service et période.
 - **Impayés** : paiements partiels qui se soustraient de la dette. **Épargne** : dépôts et retraits par client. **CA** : périodes, comparaison et statistiques.
-- **En-têtes & pieds de page** : 7 modèles, couleur, logo, exemples modifiables. Les documents s'affichent de l'A4 au ticket 58 mm (liste déroulante des formats) et se partagent en PDF avec l'icône de partage du téléphone.
+- **En-têtes & pieds de page** : 7 modèles, couleur, logo, exemples modifiables. Les documents s'affichent de l'A4 au ticket 58 mm (liste déroulante des formats) et se partagent en image avec l'icône de partage du téléphone.
 - Les données sont dans IndexedDB (sur l'appareil) ; sauvegarde manuelle : Paramètres > Sauvegarde.
 
 ## 5. Structure
