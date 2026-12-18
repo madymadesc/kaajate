@@ -7,7 +7,9 @@ const out = path.join(root, "www");
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
 
-for (const item of ["main.js", "manifest.json", "src", "assets"]) {
+// Sur Netlify (site web) on garde le service worker (mode hors-ligne) ; dans l'APK il est inutile
+const web = !!process.env.NETLIFY;
+for (const item of ["main.js", "manifest.json", "src", "assets"].concat(web ? ["sw.js"] : [])) {
     fs.cpSync(path.join(root, item), path.join(out, item), { recursive: true });
 }
 
@@ -23,10 +25,10 @@ take("@zxing/library/umd/index.min.js", "zxing.min.js");
 take("html2canvas/dist/html2canvas.min.js", "html2canvas.min.js");
 take("html2pdf.js/dist/html2pdf.bundle.min.js", "html2pdf.bundle.min.js");
 
-// index.html : ressources locales, pas de service worker (inutile dans l'application)
+// index.html : ressources locales (et pas de service worker dans l'application)
 let html = fs.readFileSync(path.join(root, "index.html"), "utf8");
 html = html.replace(/https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/font-awesome\/[^"]+/, "vendor/fontawesome/css/all.min.css");
-html = html.replace(/<script>\s*if \("serviceWorker"[\s\S]*?<\/script>/, "");
+if (!web) html = html.replace(/<script>\s*if \("serviceWorker"[\s\S]*?<\/script>/, "");
 const local = { zxing: "vendor/zxing.min.js", html2canvas: "vendor/html2canvas.min.js", html2pdf: "vendor/html2pdf.bundle.min.js" };
 html = html.replace('<script type="module" src="main.js"></script>', `<script>window.KAAJATE_VENDOR = ${JSON.stringify(local)};</script>\n  <script type="module" src="main.js"></script>`);
 fs.writeFileSync(path.join(out, "index.html"), html);

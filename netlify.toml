@@ -1,0 +1,19 @@
+# Netlify construit le site à chaque push GitHub : npm run www copie l'application dans www/
+# et y ajoute les bibliothèques (PDF, QR code...) installées par npm.
+[build]
+  command = "npm install --ignore-scripts && npm run www"
+  publish = "www"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Le service worker ne doit jamais rester en cache : sinon les mises à jour n'arrivent pas
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-cache"
