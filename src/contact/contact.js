@@ -5,7 +5,7 @@ import { openDetail } from "../utils/detail.js";
 import { paged, renderMore } from "../utils/more.js";
 import { DEFAULT_COUNTRY_CODE } from "../utils/config.js";
 import { parseVcf } from "./vcard.js";
-import { isNative, plugin } from "../utils/native.js";
+import { isNative, need } from "../utils/native.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -171,7 +171,7 @@ export class ContactModule {
     }
 
     async nativeContacts() {
-        const C = plugin("Contacts");
+        const C = need("Contacts");
         let perm = C.checkPermissions ? await C.checkPermissions() : { contacts: "prompt" };
         if (perm.contacts !== "granted") perm = await C.requestPermissions();
         if (perm.contacts !== "granted") { toast("Autorisation refusée : activez l'accès aux contacts dans les réglages Android", 4500, "warning"); return null; }

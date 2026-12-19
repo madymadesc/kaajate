@@ -2,10 +2,23 @@
 export const isNative = () => !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 
 const plugins = new Map();
+/** Plugin natif obligatoire : message clair s'il manque dans l'APK */
+export function need(name) {
+    const p = plugin(name);
+    if (!p) throw new Error(`plugin natif « ${name} » indisponible`);
+    return p;
+}
 /** Plugin Capacitor (ex : « Filesystem », « Share », « BiometricAuth », « Contacts ») ou null hors application */
 export function plugin(name) {
-    if (!isNative() || !window.Capacitor.registerPlugin) return null;
-    if (!plugins.has(name)) plugins.set(name, window.Capacitor.registerPlugin(name));
+    if (!isNative()) return null;
+    const C = window.Capacitor;
+    if (!plugins.has(name)) {
+        if (C.registerPlugin) plugins.set(name, C.registerPlugin(name));
+        else if (C.nativePromise) {
+            // Capacitor sans bibliothèque JS : on appelle directement le pont natif
+            plugins.set(name, new Proxy({}, { get: (_, method) => method === "then" ? undefined : (opts) => C.nativePromise(name, String(method), opts || {}) }));
+        } else return null;
+    }
     return plugins.get(name);
 }
 
@@ -19,8 +32,8 @@ const toBase64 = (blob) => new Promise((resolve, reject) => {
 /** Enregistre un fichier : téléchargement sur le site, partage / enregistrement Android dans l'APK */
 export async function saveBlob(blob, filename) {
     if (isNative()) {
-        const written = await plugin("Filesystem").writeFile({ path: filename, data: await toBase64(blob), directory: "CACHE" });
-        await plugin("Share").share({ title: filename, url: written.uri, dialogTitle: "Enregistrer ou partager" });
+        const written = await need("Filesystem").writeFile({ path: filename, data: await toBase64(blob), directory: "CACHE" });
+        await need("Share").share({ title: filename, url: written.uri, dialogTitle: "Enregistrer ou partager" });
         return;
     }
     const url = URL.createObjectURL(blob);
@@ -39,8 +52,8 @@ const isCancel = (e) => e && (e.name === "AbortError" || /cancel/i.test(String(e
 export async function shareBlob(blob, filename, title) {
     try {
         if (isNative()) {
-            const written = await plugin("Filesystem").writeFile({ path: filename, data: await toBase64(blob), directory: "CACHE" });
-            const S = plugin("Share");
+            const written = await need("Filesystem").writeFile({ path: filename, data: await toBase64(blob), directory: "CACHE" });
+            const S = need("Share");
             try { await S.share({ title: title || filename, files: [written.uri], dialogTitle: "Partager" }); }
             catch (e) { if (isCancel(e)) return; await S.share({ title: title || filename, url: written.uri, dialogTitle: "Partager" }); }
             return;

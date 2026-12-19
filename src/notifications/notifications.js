@@ -2,7 +2,7 @@
 import { dbAll } from "../utils/db.js";
 import { escapeHtml, formatMoney, navigateTo, parseLocalDate } from "../utils/utils.js";
 import { remainingOf } from "../impayes/dettes.js";
-import { isNative, plugin } from "../utils/native.js";
+import { isNative, need } from "../utils/native.js";
 
 const PREF_KEY = "notifPrefs", SEEN_KEY = "notifSeen", PUSHED_KEY = "notifPushed";
 const DEFAULT_PREFS = { rappels: true, stock: true, impayes: true, push: false };
@@ -62,7 +62,7 @@ const numId = (s) => { let h = 7; for (const c of String(s)) h = (h * 31 + c.cha
 /** Application Android : autorisation puis notifications locales (Notification web indisponible dans l'APK) */
 export async function requestNotifPermission() {
     if (isNative()) {
-        const L = plugin("LocalNotifications");
+        const L = need("LocalNotifications");
         let perm = await L.checkPermissions();
         if (perm.display !== "granted") perm = await L.requestPermissions();
         return perm.display === "granted";
@@ -71,14 +71,14 @@ export async function requestNotifPermission() {
     return (await Notification.requestPermission()) === "granted";
 }
 const pushAllowed = async () => {
-    if (isNative()) { try { return (await plugin("LocalNotifications").checkPermissions()).display === "granted"; } catch (e) { return false; } }
+    if (isNative()) { try { return (await need("LocalNotifications").checkPermissions()).display === "granted"; } catch (e) { return false; } }
     return "Notification" in window && Notification.permission === "granted";
 };
 
 /** Programme les rappels à venir : ils sonnent même si l'application est fermée */
 async function scheduleRappels() {
     if (!isNative()) return;
-    const L = plugin("LocalNotifications");
+    const L = need("LocalNotifications");
     try {
         const pending = await L.getPending();
         if (pending.notifications && pending.notifications.length) await L.cancel({ notifications: pending.notifications.map(n => ({ id: n.id })) });
@@ -94,7 +94,7 @@ async function scheduleRappels() {
 
 async function systemNotify(n) {
     if (isNative()) {
-        try { await plugin("LocalNotifications").schedule({ notifications: [{ id: numId(n.id), title: n.title, body: n.text, schedule: { at: new Date(Date.now() + 1000), allowWhileIdle: true } }] }); } catch (e) { /* refusé */ }
+        try { await need("LocalNotifications").schedule({ notifications: [{ id: numId(n.id), title: n.title, body: n.text, schedule: { at: new Date(Date.now() + 1000), allowWhileIdle: true } }] }); } catch (e) { /* refusé */ }
         return;
     }
     const opts = { body: n.text, icon: "assets/icon/icon-192.png", tag: n.id };
