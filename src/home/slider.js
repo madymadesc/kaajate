@@ -7,8 +7,8 @@ const KEY = "homeSlider";
 const DAY = 86400000;
 export const SLIDE_TYPES = [
     { key: "rappels", label: "Rappels en retard ou proches" },
-    { key: "impayesRetard", label: "Impayés en retard (plus de 30 jours)" },
-    { key: "impayesProches", label: "Impayés bientôt en retard (20 à 30 jours)" },
+    { key: "impayesRetard", label: "Impayés en retard (plus d'une semaine)" },
+    { key: "impayesProches", label: "Impayés récents (4 à 7 jours)" },
     { key: "rupture", label: "Produits en rupture de stock" },
     { key: "faible", label: "Produits à stock faible" }
 ];
@@ -40,8 +40,8 @@ export async function computeSlides() {
             const total = rows.reduce((s, r) => s + remainingOf(r.l), 0);
             out.push({ cls, icon: "fa-money-bill-wave", title, count: rows.length, text: `${formatMoney(total)} · ${names(rows, r => r.l.client)}`, route: "impayes", order });
         };
-        if (p.types.impayesRetard) mk(open.filter(r => r.age > 30), "Impayés en retard", "danger", 1);
-        if (p.types.impayesProches) mk(open.filter(r => r.age > 20 && r.age <= 30), "Impayés bientôt en retard", "warn", 3);
+        if (p.types.impayesRetard) mk(open.filter(r => r.age >= 7), "Impayés en retard", "danger", 1);
+        if (p.types.impayesProches) mk(open.filter(r => r.age >= 4 && r.age < 7), "Impayés bientôt en retard", "warn", 3);
     }
     if (p.types.rupture || p.types.faible) {
         const prods = await dbAll("produits");

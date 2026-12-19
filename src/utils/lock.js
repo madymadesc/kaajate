@@ -53,21 +53,19 @@ async function verifyDevice(credId) {
 }
 
 /**
- * Enregistre la configuration. device : true/false ; pin : nouveau code (chaîne), "" pour conserver l'actuel, null pour le retirer.
- * Lève une erreur si aucune méthode n'est choisie, si le PIN est invalide ou si le téléphone refuse.
+ * Enregistre la configuration. device : true/false ; pin : nouveau code (chaîne), null pour le retirer, undefined pour le conserver.
+ * Sans aucune méthode, le verrouillage est supprimé.
  */
 export async function applyLock({ device, pin, delay }) {
     const old = getLock() || {};
-    const next = { delay, cred: old.cred || null, pin: old.pin || null };
-    if (device && !next.cred) next.cred = await createCredential();
-    if (!device) next.cred = null;
-    if (pin === "" && !old.pin) throw new Error("Entrez un code PIN de 4 à 6 chiffres");
+    const next = { delay: delay !== undefined ? delay : (old.delay !== undefined ? old.delay : 0), cred: old.cred || null, pin: old.pin || null };
+    if (device === true && !next.cred) next.cred = await createCredential();
+    if (device === false) next.cred = null;
     if (pin === null) next.pin = null;
     else if (pin) {
         if (!/^\d{4,6}$/.test(pin)) throw new Error("Le code PIN doit contenir 4 à 6 chiffres");
         next.pin = hashText(pin);
     }
-    if (!next.cred && !next.pin) throw new Error("Choisissez au moins une méthode de déverrouillage");
     save(next);
 }
 export function setDelay(delay) {
@@ -84,54 +82,87 @@ export async function disableLock() {
 let showing = null;
 let resolveHidden = () => {};
 
-/** Affiche l'écran de verrouillage ; la promesse vaut true une fois déverrouillé (false si annulé) */
+const shuffle = (arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+/** Écran de verrouillage : code PIN au clavier (chiffres mélangés) et/ou icône d'empreinte ; la promesse vaut true une fois déverrouillé */
 export function showLockScreen({ cancelable = false } = {}) {
     if (showing) return showing;
     const cfg = getLock();
     if (!cfg) return Promise.resolve(true);
     showing = new Promise((resolve) => {
+        const digits = shuffle(["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]);
+        const key = (d) => `<button type="button" class="lock-key" data-k="${d}">${d}</button>`;
+        const pad = cfg.pin ? `
+            <div class="lock-pad">
+              ${digits.slice(0, 8).map(key).join("")}
+              ${digits.slice(8).map(key).join("")}
+              <button type="button" class="lock-key lock-del" data-del aria-label="Effacer"><i class="fas fa-backspace"></i></button>
+              <button type="button" class="lock-key lock-ok" data-ok>OK</button>
+            </div>` : "";
         const el = document.createElement("div");
         el.id = "lock-screen";
         el.className = "lock-screen";
         el.innerHTML = `
-          <div class="lock-card">
-            <div class="lock-icon"><i class="fas ${cfg.cred ? "fa-fingerprint" : "fa-lock"}"></i></div>
-            <h2>KaaJate est verrouillé</h2>
-            <p class="lock-status">${cfg.cred && cfg.pin ? "Utilisez votre téléphone ou votre code PIN." : cfg.cred ? "Utilisez l'empreinte, le visage ou le code de votre téléphone." : "Entrez votre code PIN."}</p>
-            ${cfg.cred ? `<button class="button" data-device><i class="fas fa-fingerprint"></i> Empreinte, visage ou code du téléphone</button>` : ""}
-            ${cfg.cred && cfg.pin ? `<div class="lock-or"><span>ou</span></div>` : ""}
-            ${cfg.pin ? `<input class="input pin" type="password" inputmode="numeric" maxlength="6" placeholder="Code PIN" autocomplete="off" />
-            <button class="button ${cfg.cred ? "button-outline" : ""}" data-pin><i class="fas fa-unlock"></i> Déverrouiller avec le code</button>` : ""}
-            ${cancelable ? `<button class="button-outline" data-cancel>Annuler</button>` : ""}
+          ${cancelable ? `<button type="button" class="lock-close" data-cancel aria-label="Annuler"><i class="fas fa-times"></i></button>` : ""}
+          <div class="lock-body">
+            <img class="lock-logo" src="assets/icon/logo.png" alt="KaaJate" />
+            <p class="lock-title">${cfg.pin ? "Entrez votre code" : "Touchez l'empreinte"}</p>
+            ${cfg.pin ? `<div class="lock-dots"></div>` : ""}
+            <p class="lock-status" aria-live="polite"></p>
+            ${cfg.cred ? `<button type="button" class="lock-finger ${cfg.pin ? "" : "lock-finger-big"}" data-device aria-label="Empreinte ou visage"><i class="fas fa-fingerprint"></i></button>` : ""}
+            ${pad}
           </div>`;
         document.body.appendChild(el);
-        const status = el.querySelector(".lock-status");
-        const done = (ok) => { el.remove(); showing = null; resolveHidden(); resolve(ok); };
-        let busy = false;
-
+        const status = el.querySelector(".lock-status"), dotsEl = el.querySelector(".lock-dots");
+        let entered = "", busy = false;
+        const onKey = (e) => {
+            if (/^\d$/.test(e.key)) press(e.key);
+            else if (e.key === "Backspace") back();
+            else if (e.key === "Enter") submit();
+        };
+        const done = (ok) => { document.removeEventListener("keydown", onKey); el.remove(); showing = null; resolveHidden(); resolve(ok); };
+        const drawDots = () => {
+            if (!dotsEl) return;
+            const n = Math.max(4, entered.length);
+            dotsEl.innerHTML = Array.from({ length: n }, (_, i) => `<span class="${i < entered.length ? "on" : ""}"></span>`).join("");
+        };
+        const wrong = (msg) => {
+            entered = ""; drawDots();
+            status.textContent = msg;
+            el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake");
+            try { if (navigator.vibrate) navigator.vibrate(150); } catch (e) { /* pas de vibreur */ }
+        };
+        const check = () => hashText(entered) === cfg.pin;
+        function press(d) {
+            if (!cfg.pin || entered.length >= 6) return;
+            entered += d; status.textContent = ""; drawDots();
+            if (entered.length >= 4 && check()) done(true);          // déverrouille dès que le code est juste
+            else if (entered.length === 6) wrong("Code incorrect");
+        }
+        function back() { entered = entered.slice(0, -1); status.textContent = ""; drawDots(); }
+        function submit() {
+            if (!cfg.pin) return;
+            if (entered.length < 4) { status.textContent = "4 chiffres minimum"; return; }
+            if (check()) done(true); else wrong("Code incorrect");
+        }
         const tryDevice = async () => {
             if (busy) return;
             busy = true;
             try { await verifyDevice(cfg.cred); done(true); }
-            catch (e) { status.textContent = cfg.pin ? "Vérification du téléphone impossible : utilisez votre code PIN." : "Vérification échouée. Touchez le bouton pour réessayer."; busy = false; }
-        };
-        const tryPin = () => {
-            const input = el.querySelector("input");
-            if (hashText(input.value.trim()) === cfg.pin) { done(true); return; }
-            input.value = "";
-            status.textContent = "Code incorrect, réessayez.";
+            catch (e) { status.textContent = cfg.pin ? "Échec : entrez votre code" : "Échec, touchez pour réessayer"; busy = false; }
         };
 
-        const dev = el.querySelector("[data-device]");
-        if (dev) dev.addEventListener("click", tryDevice);
-        const pinBtn = el.querySelector("[data-pin]");
-        if (pinBtn) pinBtn.addEventListener("click", tryPin);
-        const input = el.querySelector("input");
-        if (input) input.addEventListener("keydown", (e) => { if (e.key === "Enter") tryPin(); });
-        const cancel = el.querySelector("[data-cancel]");
-        if (cancel) cancel.addEventListener("click", () => done(false));
-        if (cfg.cred) tryDevice();               // l'invite du téléphone s'ouvre tout de suite
-        else if (input) setTimeout(() => input.focus(), 100);
+        el.addEventListener("click", (e) => {
+            const k = e.target.closest("[data-k]");
+            if (k) return press(k.dataset.k);
+            if (e.target.closest("[data-del]")) return back();
+            if (e.target.closest("[data-ok]")) return submit();
+            if (e.target.closest("[data-device]")) return tryDevice();
+            if (e.target.closest("[data-cancel]")) done(false);
+        });
+        document.addEventListener("keydown", onKey);
+        drawDots();
+        if (cfg.cred && !cfg.pin) tryDevice();   // empreinte seule : l'invite s'ouvre tout de suite
     });
     return showing;
 }

@@ -67,8 +67,8 @@
     <div class="fold-body">
     <p>Choisissez ce qui apparaît dans la cloche en haut à droite.</p>
     <label class="switch-row"><span>Rappels à venir ou en retard</span><input id="np-rappels" type="checkbox" /></label>
-    <label class="switch-row"><span>Stock faible ou rupture</span><input id="np-stock" type="checkbox" /></label>
-    <label class="switch-row"><span>Impayés de plus de 30 jours</span><input id="np-impayes" type="checkbox" /></label>
+    <label class="switch-row"><span>Rupture de stock, stock faible (chaque dimanche)</span><input id="np-stock" type="checkbox" /></label>
+    <label class="switch-row"><span>Impayés de plus d'une semaine</span><input id="np-impayes" type="checkbox" /></label>
     <label class="switch-row"><span>Alertes sur le téléphone (notifications Android)</span><input id="np-push" type="checkbox" /></label>
     </div>
   </details>
@@ -76,24 +76,23 @@
   <details class="fold" data-acc>
     <summary><span><i class="fas fa-shield-alt"></i>Sécurité</span><small>code PIN, empreinte, visage</small></summary>
     <div class="fold-body">
-    <p id="lock-info"></p>
-    <label class="switch-row"><span>Verrouiller l'application</span><input id="lock-enable" type="checkbox" /></label>
-    <div id="lock-options" class="form-stack hidden">
-      <p class="item-sub">Activez une méthode ou les deux : si l'une ne fonctionne pas, vous utilisez l'autre pour entrer.</p>
-      <label class="switch-row" id="lock-device-row"><span><i class="fas fa-fingerprint"></i> Empreinte, visage ou code du téléphone</span><input id="lock-device" type="checkbox" /></label>
-      <label class="switch-row"><span><i class="fas fa-key"></i> Code PIN de l'application</span><input id="lock-pin-on" type="checkbox" /></label>
-      <div id="lock-pin-row" class="field hidden"><label for="lock-pin">Code PIN (4 à 6 chiffres)</label><input id="lock-pin" class="input pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" /></div>
-      <div class="field"><label for="lock-delay">Verrouiller</label>
-        <select id="lock-delay" class="input">
-          <option value="0">Dès que l'application est quittée</option>
-          <option value="1">Après 1 minute d'absence</option>
-          <option value="5">Après 5 minutes d'absence</option>
-          <option value="-1">À l'ouverture seulement</option>
-        </select>
-      </div>
-      <button id="lock-save" class="button"><i class="fas fa-lock"></i> Enregistrer</button>
-      <p class="item-sub">Si vous perdez l'accès, effacez les données du site dans le navigateur (les données non synchronisées seraient perdues).</p>
+    <label class="switch-row"><span><i class="fas fa-key"></i> Code PIN</span><input id="lock-pin-on" type="checkbox" /></label>
+    <div id="lock-pin-box" class="form-stack hidden">
+      <div class="field"><label for="lock-pin" id="lock-pin-label">Code (4 à 6 chiffres)</label><input id="lock-pin" class="input pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" /></div>
+      <div class="field"><label for="lock-pin2">Confirmer le code</label><input id="lock-pin2" class="input pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" /></div>
+      <button id="lock-pin-save" class="button"><i class="fas fa-check"></i> <span>Enregistrer le code</span></button>
     </div>
+    <label class="switch-row" id="lock-device-row"><span><i class="fas fa-fingerprint"></i> Empreinte ou visage</span><input id="lock-device" type="checkbox" /></label>
+    <p id="lock-info" class="item-sub"></p>
+    <div id="lock-delay-row" class="field hidden"><label for="lock-delay">Verrouiller</label>
+      <select id="lock-delay" class="input">
+        <option value="0">Dès que l'application est quittée</option>
+        <option value="1">Après 1 minute d'absence</option>
+        <option value="5">Après 5 minutes d'absence</option>
+        <option value="-1">À l'ouverture seulement</option>
+      </select>
+    </div>
+    <p class="item-sub">Activez l'un ou les deux : pour entrer, on tape son code ou on touche l'icône d'empreinte.</p>
     </div>
   </details>
 

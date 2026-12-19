@@ -6,7 +6,7 @@ import { getPrefs, setPrefs, requestNotifPermission } from "../notifications/not
 import { getSliderPrefs, setSliderPrefs, SLIDE_TYPES } from "../home/slider.js";
 import { saveBlob } from "../utils/native.js";
 import { getTabConfig, setTabConfig, defaultItems, buildTabBar, isTabBarEnabled, setTabBarEnabled, showsTabBar, TAB_CHOICES, TAB_STYLES } from "../utils/tabbar.js";
-import { getLock, applyLock, disableLock, showLockScreen, deviceLockAvailable } from "../utils/lock.js";
+import { getLock, applyLock, setDelay, showLockScreen, deviceLockAvailable } from "../utils/lock.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -184,46 +184,62 @@ export class SettingsModule {
     /* ----- verrouillage ----- */
     async bindLock() {
         const deviceOk = await deviceLockAvailable();
-        $("lock-info").textContent = deviceOk
-            ? "Protégez l'accès avec le déverrouillage de votre téléphone (empreinte, visage ou code) et/ou un code PIN."
-            : "Le déverrouillage du téléphone n'est pas disponible ici (connexion sécurisée https et appareil compatible requis) : utilisez un code PIN.";
         $("lock-device-row").classList.toggle("hidden", !deviceOk);
+        $("lock-info").textContent = deviceOk ? "" : "L'empreinte ou le visage n'est pas disponible ici (appareil compatible et connexion sécurisée requis).";
+        $("lock-info").classList.toggle("hidden", deviceOk);
+        let pinOpen = false;
         const refresh = () => {
             const c = getLock();
-            $("lock-enable").checked = !!c || $("lock-options").dataset.open === "1";
-            $("lock-options").classList.toggle("hidden", !$("lock-enable").checked);
-            if (c) { $("lock-device").checked = !!c.cred; $("lock-pin-on").checked = !!c.pin; $("lock-delay").value = String(c.delay); }
-            $("lock-pin-row").classList.toggle("hidden", !$("lock-pin-on").checked);
-            $("lock-pin").placeholder = c && c.pin ? "Laisser vide pour garder le code actuel" : "";
+            $("lock-pin-on").checked = !!(c && c.pin) || pinOpen;
+            $("lock-pin-box").classList.toggle("hidden", !$("lock-pin-on").checked);
+            $("lock-pin-label").textContent = c && c.pin ? "Nouveau code (4 à 6 chiffres)" : "Code (4 à 6 chiffres)";
+            $("lock-pin-save").querySelector("span").textContent = c && c.pin ? "Changer le code" : "Enregistrer le code";
+            $("lock-device").checked = !!(c && c.cred);
+            $("lock-delay-row").classList.toggle("hidden", !c);
+            if (c) $("lock-delay").value = String(c.delay);
         };
-        if (!getLock()) { $("lock-device").checked = deviceOk; $("lock-pin-on").checked = !deviceOk; }
-        refresh();
-        $("lock-pin-on").addEventListener("change", refresh);
-        $("lock-enable").addEventListener("change", async () => {
-            if ($("lock-enable").checked) { $("lock-options").dataset.open = "1"; refresh(); return; }
-            if (getLock()) {
-                if (!(await disableLock())) { $("lock-enable").checked = true; return; }
-                toast("Verrouillage désactivé", 2500, "info");
-            }
-            $("lock-options").dataset.open = "";
+        // retirer ou modifier une protection demande d'abord de se vérifier
+        const verified = () => (getLock() ? showLockScreen({ cancelable: true }) : Promise.resolve(true));
+        const fail = (e) => toast(e && e.message && !/NotAllowed|aborted|cancel/i.test(e.message) ? e.message : "Activation annulée ou refusée par le téléphone", 4000, "error");
+        const afterChange = () => { if (!getLock()) toast("Verrouillage désactivé", 2500, "info"); refresh(); };
+
+        $("lock-pin-on").addEventListener("change", async () => {
+            if ($("lock-pin-on").checked) { pinOpen = true; refresh(); return; }
+            pinOpen = false;
+            if (getLock() && getLock().pin) {
+                if (!(await verified())) { refresh(); return; }
+                await applyLock({ pin: null });
+                afterChange();
+            } else refresh();
+        });
+        $("lock-pin-save").addEventListener("click", async () => {
+            const typed = $("lock-pin").value.trim(), again = $("lock-pin2").value.trim();
+            if (!/^\d{4,6}$/.test(typed)) { toast("Le code doit contenir 4 à 6 chiffres", 3000, "warning"); return; }
+            if (typed !== again) { toast("Les deux codes sont différents", 3000, "warning"); return; }
+            if (!(await verified())) return;
+            try {
+                await applyLock({ pin: typed, delay: Number($("lock-delay").value) });
+                $("lock-pin").value = $("lock-pin2").value = "";
+                pinOpen = false;
+                toast("Code PIN enregistré", 2500, "success");
+            } catch (e) { fail(e); }
             refresh();
         });
-        $("lock-save").addEventListener("click", async () => {
-            const old = getLock();
-            const device = $("lock-device").checked && deviceOk;
-            const pinOn = $("lock-pin-on").checked;
-            const typed = $("lock-pin").value.trim();
-            const removing = old && ((old.cred && !device) || (old.pin && !pinOn));
-            if (removing && !(await showLockScreen({ cancelable: true }))) return; // retirer une méthode demande de se vérifier
+        $("lock-device").addEventListener("change", async () => {
             try {
-                await applyLock({ device, pin: pinOn ? typed : null, delay: Number($("lock-delay").value) });
-                $("lock-pin").value = "";
-                toast("Verrouillage enregistré", 3000, "success");
-                refresh();
-            } catch (e) {
-                toast(e && e.message && !/NotAllowed|aborted/i.test(e.message) ? e.message : "Activation annulée ou refusée par le téléphone", 4000, "error");
-            }
+                if ($("lock-device").checked) {
+                    await applyLock({ device: true, delay: getLock() ? undefined : Number($("lock-delay").value) });
+                    toast("Empreinte activée", 2500, "success");
+                } else {
+                    if (!(await verified())) { refresh(); return; }
+                    await applyLock({ device: false });
+                    afterChange();
+                }
+            } catch (e) { fail(e); }
+            refresh();
         });
+        $("lock-delay").addEventListener("change", () => setDelay(Number($("lock-delay").value)));
+        refresh();
     }
 
     /* ----- bandeau d'informations de l'accueil ----- */

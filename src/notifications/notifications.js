@@ -6,7 +6,7 @@ import { isNative, need } from "../utils/native.js";
 
 const PREF_KEY = "notifPrefs", SEEN_KEY = "notifSeen", PUSHED_KEY = "notifPushed";
 const DEFAULT_PREFS = { rappels: true, stock: true, impayes: true, push: false };
-const LOW_STOCK = 5;
+const LOW_STOCK = 5, DAY = 86400000, IMPAYE_DAYS = 7;
 let current = [];
 
 export function getPrefs() {
@@ -34,14 +34,14 @@ async function computeNotifications() {
     if (prefs.stock) {
         for (const p of await dbAll("produits")) {
             if (p.stock <= 0) out.push({ id: `p:${p.id}:0`, type: "danger", icon: "fa-box-open", title: "Rupture de stock", text: p.name, route: "produits", order: 2 });
-            else if (p.stock <= LOW_STOCK) out.push({ id: `p:${p.id}:${p.stock}`, type: "warn", icon: "fa-box-open", title: "Stock faible", text: `${p.name} : ${p.stock} restant(s)`, route: "produits", order: 3 });
+            else if (p.stock <= LOW_STOCK) out.push({ id: `p:${p.id}:${p.stock}`, type: "warn", icon: "fa-box-open", title: "Stock faible", text: `${p.name} : ${p.stock} restant(s)`, route: "produits", order: 3, weekly: true });
         }
     }
     if (prefs.impayes) {
-        const old = (await dbAll("impayes")).filter(l => l.date && remainingOf(l) > 0 && now - parseLocalDate(l.date).getTime() > 30 * 86400000);
+        const old = (await dbAll("impayes")).filter(l => l.date && remainingOf(l) > 0 && now - parseLocalDate(l.date).getTime() >= IMPAYE_DAYS * DAY);
         if (old.length) {
             const total = old.reduce((s, l) => s + remainingOf(l), 0);
-            out.push({ id: `i:${old.length}:${total}`, type: "warn", icon: "fa-money-bill-wave", title: `${old.length} impayé(s) de plus de 30 jours`, text: formatMoney(total), route: "impayes", order: 4 });
+            out.push({ id: `i:${old.length}:${total}`, type: "warn", icon: "fa-money-bill-wave", title: `${old.length} impayé(s) de plus d'une semaine`, text: formatMoney(total), route: "impayes", order: 4 });
         }
     }
     return out.sort((a, b) => a.order - b.order);
@@ -75,21 +75,47 @@ const pushAllowed = async () => {
     return "Notification" in window && Notification.permission === "granted";
 };
 
-/** Programme les rappels à venir : ils sonnent même si l'application est fermée */
-async function scheduleRappels() {
+const lowStockList = async () => (await dbAll("produits")).filter(x => x.stock > 0 && x.stock <= LOW_STOCK);
+const weeklyText = (low) => low.slice(0, 4).map(x => `${x.name} (${x.stock})`).join(", ") + (low.length > 4 ? ` et ${low.length - 4} autre(s)` : "");
+
+/** Programme les notifications qui doivent sonner même application fermée : rappels, impayés à 1 semaine, stock faible du dimanche */
+async function scheduleAll() {
     if (!isNative()) return;
-    const L = need("LocalNotifications");
+    const L = need("LocalNotifications"), prefs = getPrefs();
     try {
         const pending = await L.getPending();
         if (pending.notifications && pending.notifications.length) await L.cancel({ notifications: pending.notifications.map(n => ({ id: n.id })) });
-        if (!getPrefs().push || !getPrefs().rappels) return;
-        const list = (await dbAll("rappels")).filter(r => parseLocalDate(r.date).getTime() > Date.now());
-        if (!list.length) return;
-        await L.schedule({ notifications: list.slice(0, 60).map(r => ({
-            id: numId("rappel:" + r.id), title: "Rappel", body: r.text,
-            schedule: { at: parseLocalDate(r.date), allowWhileIdle: true }
-        })) });
+        if (!prefs.push) return;
+        const list = [];
+        if (prefs.rappels) {
+            for (const r of (await dbAll("rappels")).filter(r => parseLocalDate(r.date).getTime() > Date.now()).slice(0, 30))
+                list.push({ id: numId("rappel:" + r.id), title: "Rappel", body: r.text, schedule: { at: parseLocalDate(r.date), allowWhileIdle: true } });
+        }
+        if (prefs.impayes) {
+            for (const l of await dbAll("impayes")) {
+                if (!l.date || remainingOf(l) <= 0) continue;
+                const at = parseLocalDate(l.date); at.setDate(at.getDate() + IMPAYE_DAYS); at.setHours(9, 0, 0, 0);
+                if (at.getTime() > Date.now()) list.push({ id: numId("impaye:" + l.id), title: "Impayé depuis 1 semaine", body: `${l.client} : ${formatMoney(remainingOf(l))}`, schedule: { at, allowWhileIdle: true } });
+            }
+        }
+        if (prefs.stock) {
+            const low = await lowStockList();
+            if (low.length) list.push({ id: numId("weekly-stock"), title: "Stock faible", body: weeklyText(low), schedule: { on: { weekday: 1, hour: 9, minute: 0 }, allowWhileIdle: true } });   // chaque dimanche à 9 h
+        }
+        if (list.length) await L.schedule({ notifications: list.slice(0, 60) });
     } catch (e) { /* planification impossible */ }
+}
+
+/** Le dimanche, rappel des produits à stock faible (une fois par semaine) */
+async function weeklyStock() {
+    const prefs = getPrefs();
+    if (!prefs.push || !prefs.stock || new Date().getDay() !== 0 || !(await pushAllowed())) return;
+    const today = new Date().toISOString().slice(0, 10);
+    if (localStorage.getItem("notifWeekly") === today) return;
+    const low = await lowStockList();
+    if (!low.length) return;
+    localStorage.setItem("notifWeekly", today);
+    systemNotify({ id: "w:" + today, title: "Stock faible", text: weeklyText(low) });
 }
 
 async function systemNotify(n) {
@@ -110,7 +136,7 @@ async function systemNotify(n) {
 async function pushNew() {
     if (!getPrefs().push || !(await pushAllowed())) return;
     const pushed = readList(PUSHED_KEY);
-    const fresh = unseen().filter(n => !pushed.includes(n.id));
+    const fresh = unseen().filter(n => !pushed.includes(n.id) && !n.weekly);   // le stock faible est notifié le dimanche
     fresh.forEach(systemNotify);
     const keep = current.map(n => n.id).filter(id => pushed.includes(id) || fresh.some(f => f.id === id));
     localStorage.setItem(PUSHED_KEY, JSON.stringify(keep));
@@ -120,7 +146,8 @@ export async function refreshNotifications() {
     try { current = await computeNotifications(); } catch (e) { current = []; }
     updateBadge();
     pushNew();
-    scheduleRappels();
+    weeklyStock();
+    scheduleAll();
 }
 
 /** Ajoute la cloche en haut à droite de l'en-tête de la page affichée */
