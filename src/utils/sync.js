@@ -65,14 +65,26 @@ export async function continueAsGuest() {
     await setAuth({ mode: "guest" });
 }
 /** Déconnexion : synchronise d'abord, puis efface les données locales (appareil partagé). */
-export async function signOut() {
-    const r = await syncNow();
-    if (!r)
-        return false; // pas de réseau / échec : on ne perd rien
+export async function signOut({ force = false } = {}) {
+    // seules les modifications jamais envoyées nécessitent le réseau
+    if (await hasPending()) {
+        const r = await syncNow();
+        if (!r && !force)
+            return false; // pas de réseau / échec : rien n'est perdu sans l'accord de l'utilisateur
+    }
     await dbClearAll();
     for (const k of ["auth", "lastPush", "lastPull", "lastSyncAt"])
         await metaDelete(k);
     return true;
+}
+/** Vrai s'il reste des modifications locales non envoyées */
+export async function hasPending() {
+    const lastPush = (await metaGet("lastPush")) || 0;
+    for (const s of STORES)
+        for (const r of await dbAllRaw(s))
+            if (r.updatedAt > lastPush)
+                return true;
+    return false;
 }
 async function getValidToken(auth) {
     if (auth.expires_at && auth.expires_at - 60 > Date.now() / 1000 && auth.access_token)
@@ -98,8 +110,9 @@ export async function syncStatusText() {
     const last = await metaGet("lastSyncAt");
     if (!last)
         return "Pas encore synchronisé";
-    const d = new Date(last);
-    return "Synchronisé à " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+    const d = new Date(last), p2 = (n) => String(n).padStart(2, "0");
+    const hm = p2(d.getHours()) + ":" + p2(d.getMinutes());
+    return d.toDateString() === new Date().toDateString() ? "Synchronisé à " + hm : `Synchronisé le ${p2(d.getDate())}/${p2(d.getMonth() + 1)} à ${hm}`;
 }
 /** Retourne true si la synchro a réussi, false sinon (aucune exception levée) */
 export async function syncNow() {
@@ -178,12 +191,42 @@ export async function syncNow() {
         running = false;
     }
 }
+/* ---------- Fréquence de la synchronisation automatique ---------- */
+export const SYNC_MODES = [
+    ["live", "En continu (après chaque modification)"],
+    ["1", "Chaque jour"],
+    ["3", "Tous les 3 jours"],
+    ["7", "Chaque semaine"],
+    ["30", "Chaque mois"],
+    ["off", "Jamais (bouton seulement)"]
+];
+export const getSyncMode = () => localStorage.getItem("autoSyncMode") || "live";
+export function setSyncMode(mode) {
+    localStorage.setItem("autoSyncMode", mode);
+    autoSync();
+}
+async function isDue() {
+    const mode = getSyncMode();
+    if (mode === "off")
+        return false;
+    if (mode === "live")
+        return true;
+    const last = (await metaGet("lastSyncAt")) || 0;
+    return Date.now() - last >= Number(mode) * 86400000;
+}
+async function autoSync() {
+    if (await isDue())
+        syncNow();
+}
 /** À appeler une seule fois au démarrage */
 export function initAutoSync() {
     let timer = null;
-    const later = () => { clearTimeout(timer); timer = setTimeout(syncNow, 3000); };
+    const later = () => { clearTimeout(timer); if (getSyncMode() === "live")
+        timer = setTimeout(syncNow, 3000); };
     window.addEventListener("kaajate:changed", later);
-    window.addEventListener("online", syncNow);
-    setInterval(syncNow, 2 * 60 * 1000);
-    syncNow();
+    window.addEventListener("online", autoSync);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden)
+        autoSync(); });
+    setInterval(autoSync, 2 * 60 * 1000);
+    autoSync();
 }

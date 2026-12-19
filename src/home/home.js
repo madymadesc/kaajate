@@ -48,13 +48,13 @@ export class HomeModule {
                 return;
             }
             confirmation("Se déconnecter ? Vos données seront synchronisées puis effacées de cet appareil.", async () => {
-                const ok = await signOut();
-                if (!ok) {
-                    toast("Connexion internet requise pour synchroniser avant de se déconnecter", 4000, "warning");
-                    return;
-                }
-                toast("Déconnecté", 2000, "success");
-                navigateTo("login");
+                const finish = () => { toast("Déconnecté", 2000, "success"); navigateTo("login"); };
+                if (await signOut()) { finish(); return; }
+                // pas de connexion : on laisse le choix, sans bloquer l'utilisateur
+                confirmation("Synchronisation impossible pour le moment. Se déconnecter quand même ? Les modifications non synchronisées seront perdues.", async () => {
+                    await signOut({ force: true });
+                    finish();
+                });
             });
         });
     }

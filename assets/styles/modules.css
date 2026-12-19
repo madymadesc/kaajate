@@ -189,23 +189,23 @@ body { overflow-x: hidden; }
 .scanner-manual .input { flex: 1; }
 
 /* Verrouillage */
-.lock-screen { --lk: #ff6b1a; position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; background: #14110f; color: #fff; overflow-y: auto; }
+.lock-screen { --lk: var(--primary); position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; background: var(--header); color: var(--on-header); overflow-y: auto; }
 .lock-body { width: 100%; max-width: 360px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
 .lock-logo { height: 54px; width: auto; margin-bottom: 4px; }
 .lock-title { font-size: 1.1rem; font-weight: 500; margin: 0; }
-.lock-dots { display: flex; justify-content: center; gap: 22px; padding: 10px 24px; border-radius: 40px; background: rgba(255,255,255,.05); }
-.lock-dots span { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--lk); background: #1b1b22; }
+.lock-dots { display: flex; justify-content: center; gap: 22px; padding: 10px 24px; border-radius: 40px; background: rgba(0,0,0,.28); }
+.lock-dots span { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--lk); background: rgba(0,0,0,.35); }
 .lock-dots span.on { background: var(--lk); }
-.lock-status { min-height: 1.2em; margin: 0; font-size: .85rem; color: #ffb27d; }
+.lock-status { min-height: 1.2em; margin: 0; font-size: .85rem; color: var(--on-header); opacity: .85; }
 .lock-finger { width: 64px; height: 64px; display: grid; place-items: center; font-size: 2.4rem; color: var(--lk); background: none; border: 0; border-radius: 50%; cursor: pointer; }
-.lock-finger:active { background: rgba(255,107,26,.18); }
+.lock-finger:active { background: var(--primary-soft); }
 .lock-finger-big { width: 120px; height: 120px; font-size: 4.2rem; border: 2px solid var(--lk); }
 .lock-pad { width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; justify-items: center; margin-top: 4px; }
-.lock-key { width: 100%; max-width: 74px; aspect-ratio: 1; display: grid; place-items: center; font-size: 1.6rem; font-weight: 700; color: #fff; background: transparent; border: 2px solid var(--lk); border-radius: 50%; cursor: pointer; touch-action: manipulation; }
-.lock-key:active { background: rgba(255,107,26,.3); }
+.lock-key { width: 100%; max-width: 74px; aspect-ratio: 1; display: grid; place-items: center; font-size: 1.6rem; font-weight: 700; color: var(--on-header); background: transparent; border: 2px solid var(--lk); border-radius: 50%; cursor: pointer; touch-action: manipulation; }
+.lock-key:active { background: var(--primary-soft); }
 .lock-del { font-size: 1.3rem; }
-.lock-ok { color: #fff; background: var(--lk); font-size: 1.3rem; }
-.lock-close { position: absolute; top: calc(10px + env(safe-area-inset-top, 0px)); right: 12px; width: 44px; height: 44px; font-size: 1.3rem; color: #fff; background: none; border: 0; cursor: pointer; }
+.lock-ok { color: var(--on-primary); background: var(--lk); font-size: 1.3rem; }
+.lock-close { position: absolute; top: calc(10px + env(safe-area-inset-top, 0px)); right: 12px; width: 44px; height: 44px; font-size: 1.3rem; color: var(--on-header); background: none; border: 0; cursor: pointer; }
 .lock-screen.shake .lock-dots { animation: lock-shake .35s; }
 @keyframes lock-shake { 20% { transform: translateX(-10px); } 40% { transform: translateX(10px); } 60% { transform: translateX(-6px); } 80% { transform: translateX(6px); } }
 .filters-fold { margin-bottom: 10px; }

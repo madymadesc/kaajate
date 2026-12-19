@@ -13,6 +13,7 @@
     "@capacitor-community/contacts": "latest",
     "@capacitor/android": "latest",
     "@capacitor/core": "latest",
+    "@capacitor/app": "latest",
     "@capacitor/filesystem": "latest",
     "@capacitor/local-notifications": "latest",
     "@capacitor/share": "latest",

@@ -5,6 +5,7 @@ import { initNotifications } from "./src/notifications/notifications.js";
 import { applyTheme } from "./src/utils/utils.js";
 import { initLock } from "./src/utils/lock.js";
 import { applyTabBarState } from "./src/utils/tabbar.js";
+import { initBackButton } from "./src/utils/backbutton.js";
 
 applyTheme();
 applyTabBarState();
@@ -17,7 +18,7 @@ window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", app
     } catch (e) {
         console.error("Migration impossible :", e);
     }
-    new RouterModule();
+    initBackButton(new RouterModule());
     initAutoSync();
     initNotifications();
 })();
