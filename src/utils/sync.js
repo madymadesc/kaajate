@@ -37,6 +37,7 @@ async function storeSession(json) {
     await setAuth({
         mode: "user",
         email: json.user && json.user.email,
+        phone: json.user && json.user.user_metadata && json.user.user_metadata.phone,
         user_id: json.user && json.user.id,
         access_token: json.access_token,
         refresh_token: json.refresh_token,
@@ -51,8 +52,8 @@ export async function signIn(email, password) {
     await storeSession(json);
 }
 /** Retourne "confirm" si Supabase demande de confirmer l'email, sinon "ok" */
-export async function signUp(email, password) {
-    const json = await authCall("signup", { email, password });
+export async function signUp(email, password, phone) {
+    const json = await authCall("signup", { email, password, data: phone ? { phone } : {} });
     if (!json.access_token)
         return "confirm";
     await storeSession(json);
@@ -91,7 +92,7 @@ async function getValidToken(auth) {
         return auth.access_token;
     const json = await authCall("token?grant_type=refresh_token", { refresh_token: auth.refresh_token });
     await setAuth({
-        mode: "user", email: auth.email, user_id: auth.user_id,
+        mode: "user", email: auth.email, phone: auth.phone, user_id: auth.user_id,
         access_token: json.access_token,
         refresh_token: json.refresh_token || auth.refresh_token,
         expires_at: Math.floor(Date.now() / 1000) + (json.expires_in || 3600)

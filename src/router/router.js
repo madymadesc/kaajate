@@ -44,6 +44,7 @@ const ROUTES = {
     entetes: { html: "src/entetes/entetes.html", make: () => new EntetesModule() },
     coffre: { html: "src/coffre/coffre.html", make: () => new CoffreModule() },
     profile: { html: "src/profile/profile.html", make: () => new ProfileModule() },
+    apropos: { html: "src/apropos/apropos.html" },
     settings: { html: "src/settings/settings.html", make: () => new SettingsModule() }
 };
 

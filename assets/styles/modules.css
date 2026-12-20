@@ -229,3 +229,10 @@ body { overflow-x: hidden; }
 .slide-dots { display: flex; justify-content: center; gap: 6px; margin-top: 8px; }
 .slide-dots span { width: 7px; height: 7px; border-radius: 50%; background: var(--border); }
 .slide-dots span.on { width: 18px; border-radius: 4px; background: var(--primary); }
+
+/* À propos */
+.about { text-align: center; }
+.about-logo { width: 84px; height: 84px; border-radius: 20px; margin: 4px auto 8px; display: block; }
+.about h2 { margin: 0; }
+.about-version { color: var(--muted); font-size: .85rem; margin: 2px 0 10px; }
+.about-copy { text-align: center; color: var(--muted); font-size: .8rem; margin-top: 8px; }
