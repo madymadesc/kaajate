@@ -4,7 +4,7 @@ import { escapeHtml, formatMoney, navigateTo, parseLocalDate } from "../utils/ut
 import { remainingOf } from "../impayes/dettes.js";
 import { isNative, need } from "../utils/native.js";
 
-const PREF_KEY = "notifPrefs", SEEN_KEY = "notifSeen", PUSHED_KEY = "notifPushed";
+const PREF_KEY = "notifPrefs", SEEN_KEY = "notifSeen", PUSHED_KEY = "notifPushed", DISMISSED_KEY = "notifDismissed";
 const DEFAULT_PREFS = { rappels: true, stock: true, impayes: true, push: false };
 const LOW_STOCK = 5, DAY = 86400000, IMPAYE_DAYS = 7;
 let current = [];
@@ -44,7 +44,19 @@ async function computeNotifications() {
             out.push({ id: `i:${old.length}:${total}`, type: "warn", icon: "fa-money-bill-wave", title: `${old.length} impayé(s) de plus d'une semaine`, text: formatMoney(total), route: "impayes", order: 4 });
         }
     }
-    return out.sort((a, b) => a.order - b.order);
+    // notifications fermées par l'utilisateur : masquées tant qu'elles ne changent pas (on oublie celles qui n'existent plus)
+    const dismissed = readList(DISMISSED_KEY).filter(id => out.some(n => n.id === id));
+    localStorage.setItem(DISMISSED_KEY, JSON.stringify(dismissed));
+    return out.filter(n => !dismissed.includes(n.id)).sort((a, b) => a.order - b.order);
+}
+
+/** Ferme une notification (id) ou toutes (sans id) */
+function dismiss(id) {
+    const list = readList(DISMISSED_KEY);
+    const ids = id ? [id] : current.map(n => n.id);
+    localStorage.setItem(DISMISSED_KEY, JSON.stringify(list.concat(ids.filter(i => !list.includes(i)))));
+    current = current.filter(n => !ids.includes(n.id));
+    updateBadge();
 }
 
 const unseen = () => { const seen = readList(SEEN_KEY); return current.filter(n => !seen.includes(n.id)); };
@@ -160,6 +172,24 @@ export function attachBell(root) {
     updateBadge();
 }
 
+function renderPanel(panel) {
+    const seen = readList(SEEN_KEY);
+    const rows = current.map(n => `
+      <div class="notif-item ${seen.includes(n.id) ? "" : "unseen"}" data-route="${n.route}">
+        <i class="fas ${n.icon} notif-${n.type}"></i>
+        <div class="item-main"><div class="item-title">${escapeHtml(n.title)}</div><div class="item-sub">${escapeHtml(n.text)}</div></div>
+        <button type="button" class="notif-x" data-dismiss="${escapeHtml(n.id)}" aria-label="Fermer cette notification"><i class="fas fa-times"></i></button>
+      </div>`).join("");
+    panel.innerHTML = `
+      <div class="popup-box">
+        <i class="fas fa-times close-icon" data-close></i>
+        <h3>Notifications</h3>
+        ${current.length ? `<button type="button" class="button-outline small notif-clear" data-clear><i class="fas fa-check-double"></i> Tout effacer</button>
+        <div class="list">${rows}</div>` : `<div class="empty-state">Aucune notification.<br/>Tout est à jour </div>`}
+        <button class="button-outline" data-close>Fermer</button>
+      </div>`;
+}
+
 function openPanel() {
     let panel = document.getElementById("notif-panel");
     if (!panel) {
@@ -168,24 +198,15 @@ function openPanel() {
         panel.className = "popup hidden";
         document.body.appendChild(panel);
         panel.addEventListener("click", (e) => {
+            const x = e.target.closest("[data-dismiss]");
+            if (x) { dismiss(x.dataset.dismiss); renderPanel(panel); return; }
+            if (e.target.closest("[data-clear]")) { dismiss(); renderPanel(panel); return; }
             const item = e.target.closest(".notif-item");
             if (e.target === panel || e.target.closest("[data-close]")) panel.classList.add("hidden");
             else if (item) { panel.classList.add("hidden"); navigateTo(item.dataset.route); }
         });
     }
-    const seen = readList(SEEN_KEY);
-    const rows = current.map(n => `
-      <div class="notif-item ${seen.includes(n.id) ? "" : "unseen"}" data-route="${n.route}">
-        <i class="fas ${n.icon} notif-${n.type}"></i>
-        <div class="item-main"><div class="item-title">${escapeHtml(n.title)}</div><div class="item-sub">${escapeHtml(n.text)}</div></div>
-      </div>`).join("");
-    panel.innerHTML = `
-      <div class="popup-box">
-        <i class="fas fa-times close-icon" data-close></i>
-        <h3>Notifications</h3>
-        ${current.length ? `<div class="list">${rows}</div>` : `<div class="empty-state">Aucune notification.<br/>Tout est à jour </div>`}
-        <button class="button-outline" data-close>Fermer</button>
-      </div>`;
+    renderPanel(panel);
     panel.classList.remove("hidden");
     localStorage.setItem(SEEN_KEY, JSON.stringify(current.map(n => n.id)));
     updateBadge();

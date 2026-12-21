@@ -236,3 +236,12 @@ body { overflow-x: hidden; }
 .about h2 { margin: 0; }
 .about-version { color: var(--muted); font-size: .85rem; margin: 2px 0 10px; }
 .about-copy { text-align: center; color: var(--muted); font-size: .8rem; margin-top: 8px; }
+
+/* Espace entre le champ de recherche et la liste */
+#produit-search, #cf-search, #rappel-search { margin-bottom: 14px; }
+
+/* Fermer les notifications */
+.notif-item .item-main { flex: 1; min-width: 0; }
+.notif-x { flex: none; width: 36px; height: 36px; display: grid; place-items: center; font-size: .95rem; color: var(--muted); background: transparent; border: 0; border-radius: 50%; cursor: pointer; }
+.notif-x:active { background: var(--surface-2); }
+.notif-clear { align-self: flex-end; margin-bottom: 8px; }

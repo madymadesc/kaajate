@@ -218,8 +218,11 @@ export class PrintPreview {
         try {
             const page = holder.firstElementChild;
             page.removeAttribute("id");
+            // résolution élevée (texte net une fois zoomé ou envoyé par WhatsApp), limitée pour ne pas saturer la mémoire du téléphone
+            const w = page.scrollWidth, h = page.scrollHeight;
+            const scale = Math.min(Math.min(5, Math.max(3, Math.ceil(2000 / w))), Math.sqrt(12e6 / (w * h)));
             const canvas = await window.html2canvas(page, {
-                scale: 2, useCORS: true, backgroundColor: "#FFFFFF", scrollX: 0, scrollY: 0,
+                scale, useCORS: true, backgroundColor: "#FFFFFF", scrollX: 0, scrollY: 0,
                 windowWidth: Math.ceil(page.scrollWidth) + 40
             });
             return await new Promise((res, rej) => canvas.toBlob(b => b ? res(b) : rej(new Error("image vide")), "image/png"));
