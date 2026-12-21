@@ -181,6 +181,7 @@ export class PrintPreview {
         this.el.querySelector("#print-fit").innerHTML = buildDocHtml(this.doc, this.entete, this.format);
         this.el.querySelector("[data-format-select]").value = this.format;
         this.fit();
+        this.prepare();
     }
 
     /** Réduit la feuille pour qu'elle tienne à l'écran du téléphone */
@@ -207,22 +208,47 @@ export class PrintPreview {
         return [f.w, f.h || Math.ceil(this.page().offsetHeight * MM_PER_PX) + f.margin * 2];
     }
 
-    /** Génère l'image du document puis ouvre le partage du téléphone (WhatsApp, e-mail, enregistrer...) */
+    /** Image du document, dessinée hors écran à pleine taille (sans toucher à l'aperçu) */
+    async makeBlob() {
+        await loadScript(VENDOR.html2canvas);
+        const holder = document.createElement("div");
+        holder.style.cssText = "position:fixed;left:-10000px;top:0;";
+        holder.innerHTML = buildDocHtml(this.doc, this.entete, this.format);
+        document.body.appendChild(holder);
+        try {
+            const page = holder.firstElementChild;
+            page.removeAttribute("id");
+            const canvas = await window.html2canvas(page, {
+                scale: 2, useCORS: true, backgroundColor: "#FFFFFF", scrollX: 0, scrollY: 0,
+                windowWidth: Math.ceil(page.scrollWidth) + 40
+            });
+            return await new Promise((res, rej) => canvas.toBlob(b => b ? res(b) : rej(new Error("image vide")), "image/png"));
+        } finally { holder.remove(); }
+    }
+
+    /** Prépare l'image pendant que l'utilisateur regarde l'aperçu : le partage du navigateur exige un clic récent */
+    prepare() {
+        clearTimeout(this.prepTimer);
+        this.ready = null;
+        this.prepTimer = setTimeout(() => { this.getBlob().catch(() => { this.ready = null; }); }, 250);
+    }
+    getBlob() {
+        clearTimeout(this.prepTimer);
+        if (!this.ready) this.ready = this.makeBlob();
+        return this.ready;
+    }
+
+    /** Ouvre le partage du téléphone avec l'image du document (WhatsApp, e-mail, enregistrer...) */
     async share(btn) {
         const old = btn.innerHTML;
         btn.disabled = true;
         btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i>`;
         try {
-            await loadScript(VENDOR.html2canvas);
-            await this.unscaled(async page => {
-                const canvas = await window.html2canvas(page, {
-                    scale: 2, useCORS: true, backgroundColor: "#FFFFFF", scrollX: 0, scrollY: 0,
-                    windowWidth: Math.ceil(page.scrollWidth) + 40
-                });
-                const blob = await new Promise((res, rej) => canvas.toBlob(b => b ? res(b) : rej(new Error("image vide")), "image/png"));
-                await shareBlob(blob, `${this.doc.reference}-${this.format}.png`, this.doc.reference);
-            });
+            const blob = await this.getBlob();
+            const result = await shareBlob(blob, `${this.doc.reference}-${this.format}.png`, this.doc.reference);
+            if (result === "saved") toast("Partage indisponible ici : image téléchargée", 3500, "info");
         } catch (e) {
+            this.ready = null;
             toast("Partage impossible : " + (e && e.message ? e.message : e), 5000, "error");
         }
         btn.disabled = false;

@@ -59,6 +59,23 @@ export async function signUp(email, password, phone) {
     await storeSession(json);
     return "ok";
 }
+/** Change le mot de passe du compte connecté (après avoir vérifié l'ancien) */
+export async function changePassword(current, next) {
+    const auth = await getAuth();
+    if (!auth || auth.mode !== "user")
+        throw new Error("Connectez-vous pour modifier le mot de passe");
+    // vérifie l'ancien mot de passe et obtient une session fraîche
+    const json = await authCall("token?grant_type=password", { email: auth.email, password: current });
+    await storeSession(json);
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+        method: "PUT",
+        headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${json.access_token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ password: next })
+    });
+    const out = await res.json().catch(() => ({}));
+    if (!res.ok)
+        throw new Error(friendly(out.error_description || out.msg || out.message || out.error));
+}
 export async function resetPassword(email) {
     await authCall("recover", { email });
 }

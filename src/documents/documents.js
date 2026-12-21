@@ -16,7 +16,6 @@ export class DocumentsModule {
         this.editing = null;
         this.preview = new PrintPreview();
         $("doc-title").textContent = this.cfg.one;
-        $("doc-hint").textContent = `Les ${this.cfg.title.toLowerCase()} enregistr${this.cfg.fem ? "ées" : "és"} se retrouvent dans « Opérations ».`;
         this.setupEvents();
         const p = takePending("documents");
         if (p) dbGet("documents", p.id).then(d => (d && d.type === type ? this.openForm(d.id) : this.openForm(null))); else this.openForm(null);

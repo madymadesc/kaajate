@@ -24,30 +24,32 @@ export function toast(message, duration = 3000, type = "info") {
     container.appendChild(el);
     setTimeout(() => el.remove(), duration);
 }
+/** Ajoute l'œil afficher / masquer à tous les champs « .pw-field » de la page */
+export function bindPasswordEyes(root = document) {
+    root.querySelectorAll(".pw-eye").forEach(b => b.addEventListener("click", () => {
+        const input = b.parentElement.querySelector("input");
+        const show = input.type === "password";
+        input.type = show ? "text" : "password";
+        b.querySelector("i").className = show ? "fas fa-eye-slash" : "fas fa-eye";
+        b.setAttribute("aria-label", show ? "Masquer le mot de passe" : "Afficher le mot de passe");
+    }));
+}
 export function showPopup(options) {
     const overlay = document.createElement("div");
     overlay.className = "popup-overlay";
-    Object.assign(overlay.style, {
-        position: "fixed", top: "0", left: "0", right: "0", bottom: "0",
-        background: "rgba(0,0,0,0.5)", display: "flex", alignItems: "center",
-        justifyContent: "center", zIndex: "9998"
-    });
     const popup = document.createElement("div");
     popup.className = "popup-simple";
-    Object.assign(popup.style, {
-        background: "#fff", color: "#111", padding: "20px", borderRadius: "8px",
-        width: "300px", maxWidth: "90%", fontFamily: "sans-serif", boxShadow: "0 4px 12px rgba(0,0,0,0.3)"
-    });
     popup.innerHTML = `
-    <h3 style="margin-top:0">${escapeHtml(options.title)}</h3>
-    <div>${options.content}</div>
-    <button class="popup-close" style="margin-top:15px">Fermer</button>`;
+    <h3>${escapeHtml(options.title)}</h3>
+    <div class="popup-simple-body">${options.content}</div>
+    <button type="button" class="button-outline popup-close">Fermer</button>`;
     overlay.appendChild(popup);
     document.body.appendChild(overlay);
+    overlay.addEventListener("click", (e) => { if (e.target === overlay) overlay.remove(); });
     const close = () => overlay.remove();
     popup.querySelector(".popup-close").addEventListener("click", close);
     if (options.onOpen)
-        options.onOpen();
+        options.onOpen(close);
     return close;
 }
 export function navigateTo(route) {

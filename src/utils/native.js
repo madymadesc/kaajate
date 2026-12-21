@@ -48,24 +48,30 @@ export async function saveBlob(blob, filename) {
 
 const isCancel = (e) => e && (e.name === "AbortError" || /cancel/i.test(String(e.message || e)));
 
-/** Ouvre le partage du téléphone avec un fichier (WhatsApp, e-mail, Drive, enregistrer, imprimer...) */
+/** Ouvre le partage du téléphone avec un fichier. Retourne "shared", ou "saved" si seul le téléchargement a été possible. */
 export async function shareBlob(blob, filename, title) {
-    try {
-        if (isNative()) {
+    if (isNative()) {
+        try {
             const written = await need("Filesystem").writeFile({ path: filename, data: await toBase64(blob), directory: "CACHE" });
             const S = need("Share");
             try { await S.share({ title: title || filename, files: [written.uri], dialogTitle: "Partager" }); }
-            catch (e) { if (isCancel(e)) return; await S.share({ title: title || filename, url: written.uri, dialogTitle: "Partager" }); }
-            return;
+            catch (e) { if (isCancel(e)) return "shared"; await S.share({ title: title || filename, url: written.uri, dialogTitle: "Partager" }); }
+            return "shared";
+        } catch (e) {
+            if (isCancel(e)) return "shared";   // l'utilisateur a fermé le partage
+            throw e;
         }
-        const file = new File([blob], filename, { type: blob.type || "application/octet-stream" });
+    }
+    const file = new File([blob], filename, { type: blob.type || "application/octet-stream" });
+    try {
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
             await navigator.share({ files: [file], title: title || filename });
-            return;
+            return "shared";
         }
     } catch (e) {
-        if (isCancel(e)) return;   // l'utilisateur a fermé le partage
-        throw e;
+        if (isCancel(e)) return "shared";
+        // partage refusé par le navigateur : on télécharge l'image à la place
     }
-    await saveBlob(blob, filename);   // navigateur sans partage de fichiers (ordinateur) : téléchargement
+    await saveBlob(blob, filename);
+    return "saved";
 }

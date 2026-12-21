@@ -8,6 +8,15 @@
     <p id="profile-account"></p>
     <a href="#login" id="profile-login" class="button hidden">Se connecter</a>
   </div>
+  <div class="panel hidden" id="profile-pw-panel">
+    <h3><i class="fas fa-key"></i> Mot de passe</h3>
+    <div class="form-stack">
+      <div class="pw-field"><input id="pw-current" type="password" class="input" placeholder="Mot de passe actuel" autocomplete="current-password" /><button type="button" class="pw-eye" aria-label="Afficher le mot de passe"><i class="fas fa-eye"></i></button></div>
+      <div class="pw-field"><input id="pw-new" type="password" class="input" placeholder="Nouveau mot de passe" autocomplete="new-password" /><button type="button" class="pw-eye" aria-label="Afficher le mot de passe"><i class="fas fa-eye"></i></button></div>
+      <div class="pw-field"><input id="pw-new2" type="password" class="input" placeholder="Confirmer le nouveau mot de passe" autocomplete="new-password" /><button type="button" class="pw-eye" aria-label="Afficher le mot de passe"><i class="fas fa-eye"></i></button></div>
+      <button id="pw-save" class="button">Modifier le mot de passe</button>
+    </div>
+  </div>
   <div class="panel" id="profile-sync-panel">
     <h3><i class="fas fa-cloud"></i> Synchronisation</h3>
     <p id="sync-status"></p>

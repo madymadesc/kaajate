@@ -1,4 +1,4 @@
-import { toast, showPopup } from "../utils/utils.js";
+import { toast, showPopup, bindPasswordEyes } from "../utils/utils.js";
 import { signIn, signUp, resetPassword, continueAsGuest, isConfigured, syncNow } from "../utils/sync.js";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_RE = /^\+?[0-9][0-9 .-]{6,17}$/;
@@ -9,14 +9,7 @@ export class LoginModule {
         this.$ = $;
         // bascule Connexion / Inscription
         document.querySelectorAll(".login-tab").forEach(t => t.addEventListener("click", () => this.show(t.dataset.tab)));
-        // œil : afficher / masquer le mot de passe
-        document.querySelectorAll(".pw-eye").forEach(b => b.addEventListener("click", () => {
-            const input = b.parentElement.querySelector("input");
-            const show = input.type === "password";
-            input.type = show ? "text" : "password";
-            b.querySelector("i").className = show ? "fas fa-eye-slash" : "fas fa-eye";
-            b.setAttribute("aria-label", show ? "Masquer le mot de passe" : "Afficher le mot de passe");
-        }));
+        bindPasswordEyes();
         $("form-login").addEventListener("submit", (e) => { e.preventDefault(); this.run(() => this.handleLogin()); });
         $("form-signup").addEventListener("submit", (e) => { e.preventDefault(); this.run(() => this.handleSignup()); });
         $("guest-btn").addEventListener("click", () => this.run(() => this.handleGuest()));
@@ -84,11 +77,13 @@ export class LoginModule {
             return;
         }
         showPopup({
-            title: "Mot de passe oublié",
-            content: `<label>Votre email</label>
-                <input type="email" id="reset-email" style="width:100%;margin:8px 0" />
-                <button id="reset-btn">Envoyer le lien</button>`,
-            onOpen: () => {
+            title: "Mot de passe oublié ?",
+            content: `<p>Entrez votre adresse e-mail : nous vous enverrons un lien pour choisir un nouveau mot de passe.</p>
+                <input type="email" id="reset-email" class="input" placeholder="Adresse e-mail" autocomplete="email" />
+                <button type="button" id="reset-btn" class="button">Envoyer le lien</button>`,
+            onOpen: (close) => {
+                const typed = document.getElementById("login-email").value.trim();
+                if (typed) document.getElementById("reset-email").value = typed;
                 document.getElementById("reset-btn").addEventListener("click", async () => {
                     const email = document.getElementById("reset-email").value.trim();
                     if (!EMAIL_RE.test(email)) {
@@ -97,7 +92,8 @@ export class LoginModule {
                     }
                     try {
                         await resetPassword(email);
-                        toast("Si ce compte existe, un email vient d'être envoyé", 5000, "success");
+                        toast("Si ce compte existe, un e-mail vient d'être envoyé", 5000, "success");
+                        close();
                     }
                     catch (e) {
                         toast(e.message, 4000, "error");

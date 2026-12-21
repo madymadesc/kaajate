@@ -103,3 +103,12 @@ label { font-size: .84rem; font-weight: 600; color: var(--muted); }
 .fold > summary small { grid-column: 1; margin: 2px 0 0 28px; font-size: .78rem; font-weight: 400; color: var(--muted); }
 .fold-body { display: flex; flex-direction: column; gap: 10px; padding: 2px 14px 14px; }
 .fold-list { display: flex; flex-direction: column; gap: 8px; }
+
+/* Fenêtre simple (mot de passe oublié...) */
+.popup-overlay { position: fixed; inset: 0; z-index: 9998; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0, 0, 0, .55); }
+.popup-simple { width: 100%; max-width: 340px; display: flex; flex-direction: column; gap: 12px; padding: 22px 20px 16px; color: var(--text); background: var(--surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-md); }
+.popup-simple h3 { margin: 0; font-size: 1.15rem; text-align: center; }
+.popup-simple-body { display: flex; flex-direction: column; gap: 12px; }
+.popup-simple-body p { margin: 0; font-size: .9rem; color: var(--muted); text-align: center; }
+.popup-simple .popup-close { align-self: center; }
+.pw-field .input { padding-right: 46px; }

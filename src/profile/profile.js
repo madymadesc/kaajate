@@ -1,5 +1,5 @@
-import { getAuth, syncNow, syncStatusText, SYNC_MODES, getSyncMode, setSyncMode } from "../utils/sync.js";
-import { toast } from "../utils/utils.js";
+import { getAuth, changePassword, syncNow, syncStatusText, SYNC_MODES, getSyncMode, setSyncMode } from "../utils/sync.js";
+import { toast, bindPasswordEyes } from "../utils/utils.js";
 
 export class ProfileModule {
     constructor() {
@@ -10,7 +10,28 @@ export class ProfileModule {
         sel.innerHTML = SYNC_MODES.map(([v, label]) => `<option value="${v}">${label}</option>`).join("");
         sel.value = getSyncMode();
         sel.addEventListener("change", () => { setSyncMode(sel.value); toast("Synchronisation automatique : " + sel.options[sel.selectedIndex].text.toLowerCase(), 2500, "success"); });
+        bindPasswordEyes();
+        document.getElementById("pw-save").addEventListener("click", () => this.savePassword());
         this.load();
+    }
+
+    async savePassword() {
+        const $ = (id) => document.getElementById(id);
+        const current = $("pw-current").value, next = $("pw-new").value, again = $("pw-new2").value;
+        if (!current) { toast("Saisissez votre mot de passe actuel", 3000, "warning"); return; }
+        if (next.length < 6) { toast("Nouveau mot de passe : 6 caractères minimum", 3000, "warning"); return; }
+        if (next !== again) { toast("Les deux mots de passe sont différents", 3000, "warning"); return; }
+        if (next === current) { toast("Le nouveau mot de passe doit être différent", 3000, "warning"); return; }
+        const btn = $("pw-save");
+        btn.disabled = true;
+        try {
+            await changePassword(current, next);
+            ["pw-current", "pw-new", "pw-new2"].forEach(id => { $(id).value = ""; });
+            toast("Mot de passe modifié", 3000, "success");
+        } catch (e) {
+            toast(e.message, 4500, "error");
+        }
+        btn.disabled = false;
     }
     destroy() {
         window.removeEventListener("kaajate:sync", this.onSync);
@@ -34,6 +55,7 @@ export class ProfileModule {
         const isUser = !!auth && auth.mode === "user";
         document.getElementById("profile-account").textContent = isUser ? `Connecté : ${auth.email}${auth.phone ? " · " + auth.phone : ""}` : "Mode sans compte : vos données restent sur cet appareil.";
         document.getElementById("profile-login").classList.toggle("hidden", isUser);
+        document.getElementById("profile-pw-panel").classList.toggle("hidden", !isUser);
         document.getElementById("sync-now").classList.toggle("hidden", !isUser);
         document.getElementById("sync-mode-row").classList.toggle("hidden", !isUser);
         this.setStatus(isUser ? await syncStatusText() : "La synchronisation entre appareils demande un compte : connectez-vous pour l'activer.");
