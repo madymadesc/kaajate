@@ -1,5 +1,5 @@
 import { toast, showPopup, bindPasswordEyes } from "../utils/utils.js";
-import { signIn, signUp, resetPassword, continueAsGuest, isConfigured, syncNow } from "../utils/sync.js";
+import { signIn, signUp, resetPassword, continueAsGuest, isConfigured, syncNow, getSyncError } from "../utils/sync.js";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_RE = /^\+?[0-9][0-9 .-]{6,17}$/;
 export class LoginModule {
@@ -46,8 +46,9 @@ export class LoginModule {
         if (!this.check(email, password))
             return;
         await signIn(email, password);
-        toast("Connecté", 2000, "success");
-        syncNow(); // en arrière-plan
+        toast("Connecté. Récupération de vos données…", 4000, "success");
+        const ok = await syncNow();   // on attend : l'accueil s'affiche avec les données du compte
+        if (!ok) toast("Synchronisation impossible : " + (getSyncError() || "réessayez depuis le Profil"), 7000, "error");
         location.replace("#home");
     }
     async handleSignup() {

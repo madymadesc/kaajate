@@ -1,4 +1,4 @@
-import { getAuth, changePassword, syncNow, syncStatusText, SYNC_MODES, getSyncMode, setSyncMode } from "../utils/sync.js";
+import { getAuth, changePassword, resyncAll, syncNow, getSyncError, syncStatusText, SYNC_MODES, getSyncMode, setSyncMode } from "../utils/sync.js";
 import { toast, bindPasswordEyes } from "../utils/utils.js";
 
 export class ProfileModule {
@@ -6,6 +6,7 @@ export class ProfileModule {
         this.onSync = (e) => this.setStatus(e.detail);
         window.addEventListener("kaajate:sync", this.onSync);
         document.getElementById("sync-now").addEventListener("click", () => this.sync());
+        document.getElementById("sync-all").addEventListener("click", () => this.sync(true));
         const sel = document.getElementById("sync-mode");
         sel.innerHTML = SYNC_MODES.map(([v, label]) => `<option value="${v}">${label}</option>`).join("");
         sel.value = getSyncMode();
@@ -42,12 +43,12 @@ export class ProfileModule {
         if (el) el.textContent = text;
     }
 
-    async sync() {
-        const btn = document.getElementById("sync-now");
+    async sync(full = false) {
+        const btn = document.getElementById(full ? "sync-all" : "sync-now");
         btn.disabled = true;
-        const ok = await syncNow();
+        const ok = full ? await resyncAll() : await syncNow();
         btn.disabled = false;
-        toast(ok ? "Synchronisé" : "Synchronisation impossible", 2500, ok ? "success" : "warning");
+        toast(ok ? "Synchronisé" : "Synchronisation impossible : " + (getSyncError() || "réessayez"), ok ? 2500 : 7000, ok ? "success" : "error");
     }
 
     async load() {
@@ -57,6 +58,7 @@ export class ProfileModule {
         document.getElementById("profile-login").classList.toggle("hidden", isUser);
         document.getElementById("profile-pw-panel").classList.toggle("hidden", !isUser);
         document.getElementById("sync-now").classList.toggle("hidden", !isUser);
+        document.getElementById("sync-all").classList.toggle("hidden", !isUser);
         document.getElementById("sync-mode-row").classList.toggle("hidden", !isUser);
         this.setStatus(isUser ? await syncStatusText() : "La synchronisation entre appareils demande un compte : connectez-vous pour l'activer.");
     }

@@ -33,7 +33,7 @@ async function authCall(path, body) {
         throw new Error(friendly(json.error_description || json.msg || json.message || json.error));
     return json;
 }
-async function storeSession(json) {
+async function storeSession(json, reset = true) {
     await setAuth({
         mode: "user",
         email: json.user && json.user.email,
@@ -43,9 +43,11 @@ async function storeSession(json) {
         refresh_token: json.refresh_token,
         expires_at: Math.floor(Date.now() / 1000) + (json.expires_in || 3600)
     });
-    // Nouveau compte sur l'appareil : tout renvoyer / tout récupérer
-    await metaSet("lastPush", 0);
-    await metaSet("lastPull", 0);
+    // Nouvelle connexion sur l'appareil : tout renvoyer / tout récupérer
+    if (reset) {
+        await metaSet("lastPush", 0);
+        await metaSet("lastPull", 0);
+    }
 }
 export async function signIn(email, password) {
     const json = await authCall("token?grant_type=password", { email, password });
@@ -66,7 +68,7 @@ export async function changePassword(current, next) {
         throw new Error("Connectez-vous pour modifier le mot de passe");
     // vérifie l'ancien mot de passe et obtient une session fraîche
     const json = await authCall("token?grant_type=password", { email: auth.email, password: current });
-    await storeSession(json);
+    await storeSession(json, false);
     const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
         method: "PUT",
         headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${json.access_token}`, "Content-Type": "application/json" },
@@ -130,9 +132,33 @@ export async function syncStatusText() {
         return "Pas encore synchronisé";
     const d = new Date(last), p2 = (n) => String(n).padStart(2, "0");
     const hm = p2(d.getHours()) + ":" + p2(d.getMinutes());
-    return d.toDateString() === new Date().toDateString() ? "Synchronisé à " + hm : `Synchronisé le ${p2(d.getDate())}/${p2(d.getMonth() + 1)} à ${hm}`;
+    const st = await metaGet("lastStats");
+    const when = d.toDateString() === new Date().toDateString() ? "Synchronisé à " + hm : `Synchronisé le ${p2(d.getDate())}/${p2(d.getMonth() + 1)} à ${hm}`;
+    return st ? `${when} · reçu ${st.received} · envoyé ${st.sent}` : when;
 }
 /** Retourne true si la synchro a réussi, false sinon (aucune exception levée) */
+let lastError = "";
+export const getSyncError = () => lastError;
+
+/** Erreur HTTP de Supabase avec son code (ex. 42501 = accès refusé à la table) */
+async function httpError(res, step) {
+    let body = {};
+    try { body = await res.json(); } catch (e) { /* corps vide */ }
+    const err = new Error(`${step} ${res.status}`);
+    err.status = res.status;
+    err.code = body.code || "";
+    err.detail = body.message || body.error_description || body.msg || "";
+    return err;
+}
+/** Explication lisible de l'échec, avec l'action à faire */
+function explain(e) {
+    if (!navigator.onLine || e instanceof TypeError) return "pas de connexion à Internet";
+    if (e.code === "42501" || e.status === 403) return "accès refusé à la table « records » : exécutez le script supabase.sql (GRANT) dans Supabase";
+    if (e.code === "PGRST205" || e.code === "42P01" || e.status === 404) return "table « records » introuvable : exécutez le script supabase.sql dans Supabase";
+    if (e.status === 401) return "session expirée : déconnectez-vous puis reconnectez-vous";
+    return e.detail ? `${e.detail} (${e.status || ""} ${e.code || ""})`.trim() : (e.message || "erreur inconnue");
+}
+
 export async function syncNow() {
     if (running || !navigator.onLine || !isConfigured())
         return false;
@@ -146,15 +172,14 @@ export async function syncNow() {
         const headers = { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}`, "Content-Type": "application/json" };
         const lastPull = (await metaGet("lastPull")) || 0;
         const lastPush = (await metaGet("lastPush")) || 0;
-        // 1) Récupérer les changements distants
+        // 1) Récupérer les changements distants (pagination par décalage : sûre même si plusieurs lignes ont la même date)
         const pulled = {};
-        let cursor = lastPull;
-        let maxPull = lastPull;
-        for (;;) {
-            const url = `${SUPABASE_URL}/rest/v1/records?select=store,id,data,updated_at&updated_at=gt.${cursor}&order=updated_at.asc&limit=500`;
+        let maxPull = lastPull, received = 0;
+        for (let offset = 0;; offset += 500) {
+            const url = `${SUPABASE_URL}/rest/v1/records?select=store,id,data,updated_at&updated_at=gt.${lastPull}&order=updated_at.asc,store.asc,id.asc&limit=500&offset=${offset}`;
             const res = await fetch(url, { headers });
             if (!res.ok)
-                throw new Error("pull " + res.status);
+                throw await httpError(res, "pull");
             const rows = await res.json();
             for (const row of rows) {
                 if (STORES.indexOf(row.store) === -1)
@@ -162,14 +187,17 @@ export async function syncNow() {
                 const local = await dbGet(row.store, row.id);
                 if (!local || local.updatedAt < row.updated_at) {
                     await dbPutRaw(row.store, row.data);
+                    pulled[row.store + ":" + row.id] = true;
+                    received++;
                 }
-                pulled[row.store + ":" + row.id] = true;
+                else if (local.updatedAt === row.updated_at)
+                    pulled[row.store + ":" + row.id] = true;   // déjà identique
+                // sinon la donnée locale est plus récente : elle sera renvoyée ci-dessous
                 if (row.updated_at > maxPull)
                     maxPull = row.updated_at;
             }
             if (rows.length < 500)
                 break;
-            cursor = rows[rows.length - 1].updated_at;
         }
         // 2) Envoyer les changements locaux
         const toPush = [];
@@ -190,25 +218,35 @@ export async function syncNow() {
                 body: JSON.stringify(toPush.slice(i, i + 200))
             });
             if (!res.ok)
-                throw new Error("push " + res.status);
+                throw await httpError(res, "push");
         }
         await metaSet("lastPull", maxPull);
         await metaSet("lastPush", maxSeen);
+        await metaSet("lastStats", { received, sent: toPush.length });
         await metaSet("lastSyncAt", Date.now());
-        if (Object.keys(pulled).length)
+        if (received)
             window.dispatchEvent(new Event("kaajate:pulled"));
+        lastError = "";
         emit(await syncStatusText());
         return true;
     }
     catch (e) {
         console.warn("Synchro échouée :", e);
-        emit("Synchronisation impossible (réessai automatique)");
+        lastError = explain(e);
+        emit("Synchronisation impossible : " + lastError);
         return false;
     }
     finally {
         running = false;
     }
 }
+/** Retélécharge toutes les données du compte et renvoie toutes celles de cet appareil */
+export async function resyncAll() {
+    await metaSet("lastPull", 0);
+    await metaSet("lastPush", 0);
+    return syncNow();
+}
+
 /* ---------- Fréquence de la synchronisation automatique ---------- */
 export const SYNC_MODES = [
     ["live", "En continu (après chaque modification)"],
