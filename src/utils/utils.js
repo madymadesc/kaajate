@@ -1,3 +1,4 @@
+import { safeColor } from "./security.js";
 export function escapeHtml(value) {
     return String(value === undefined || value === null ? "" : value).replace(/[&<>"']/g, m => {
         switch (m) {
@@ -123,7 +124,7 @@ export function applyTheme() {
     root.dataset.theme = dark ? "dark" : "light";
     root.dataset.cards = localStorage.getItem("cardStyle") || "grid";
 
-    const accent = localStorage.getItem("accent");
+    const accent = safeColor(localStorage.getItem("accent"));
     const vars = ["--primary", "--primary-strong", "--primary-soft", "--on-primary", "--header"];
     let strong = null, header = null;
     if (!accent) {

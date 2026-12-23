@@ -20,7 +20,8 @@ export class ProfileModule {
         const $ = (id) => document.getElementById(id);
         const current = $("pw-current").value, next = $("pw-new").value, again = $("pw-new2").value;
         if (!current) { toast("Saisissez votre mot de passe actuel", 3000, "warning"); return; }
-        if (next.length < 6) { toast("Nouveau mot de passe : 6 caractères minimum", 3000, "warning"); return; }
+        if (next.length < 8) { toast("Nouveau mot de passe : 8 caractères minimum", 3000, "warning"); return; }
+        if (/^\d+$/.test(next) || /^(.)\1+$/.test(next)) { toast("Choisissez un mot de passe moins évident (lettres et chiffres)", 3500, "warning"); return; }
         if (next !== again) { toast("Les deux mots de passe sont différents", 3000, "warning"); return; }
         if (next === current) { toast("Le nouveau mot de passe doit être différent", 3000, "warning"); return; }
         const btn = $("pw-save");

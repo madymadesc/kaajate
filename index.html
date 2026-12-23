@@ -10,13 +10,7 @@
   <title>KaaJate</title>
 
   <!-- Applique le thème avant l'affichage (évite le flash blanc) -->
-  <script>
-    (function () {
-      var p = localStorage.getItem("theme") || "auto";
-      var dark = p === "dark" || (p === "auto" && window.matchMedia("(prefers-color-scheme: dark)").matches);
-      document.documentElement.dataset.theme = dark ? "dark" : "light";
-    })();
-  </script>
+  <script src="assets/theme-init.js"></script>
 
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <link rel="stylesheet" href="assets/styles/theme.css" />
@@ -30,12 +24,6 @@
   <div id="app"></div>
 
   <script type="module" src="main.js"></script>
-  <script>
-    if ("serviceWorker" in navigator && !window.Capacitor) {
-      window.addEventListener("load", function () {
-        navigator.serviceWorker.register("sw.js").catch(function (e) { console.warn("SW non enregistré", e); });
-      });
-    }
-  </script>
+  <script src="assets/sw-register.js"></script>
 </body>
 </html>

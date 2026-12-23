@@ -1,13 +1,26 @@
 # Netlify construit le site à chaque push GitHub : npm run www copie l'application dans www/
 # et y ajoute les bibliothèques (PDF, QR code...) installées par npm.
 [build]
-  command = "npm install --ignore-scripts && npm run www"
+  command = "npm ci --ignore-scripts && npm run www"
   publish = "www"
 
 [build.environment]
   NODE_VERSION = "22"
 
-# Le service worker ne doit jamais rester en cache : sinon les mises à jour n'arrivent pas
+# ---------- En-têtes de sécurité (toutes les pages) ----------
+[[headers]]
+  for = "/*"
+  [headers.values]
+    # Seuls nos propres scripts s'exécutent ; connexions autorisées : le site et Supabase
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: data:; connect-src 'self' https://bcqeggrldhlwggkmddqo.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains"
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "no-referrer"
+    Cross-Origin-Opener-Policy = "same-origin"
+    Permissions-Policy = "camera=(self), microphone=(), geolocation=(), payment=(), usb=(), bluetooth=(), publickey-credentials-get=(self), publickey-credentials-create=(self)"
+
+# Le service worker et la page d'accueil ne doivent jamais rester en cache : sinon les mises à jour n'arrivent pas
 [[headers]]
   for = "/sw.js"
   [headers.values]

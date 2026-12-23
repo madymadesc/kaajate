@@ -2,6 +2,7 @@
 //  - le téléphone (empreinte, visage ou code d'écran, via WebAuthn)
 //  - un code PIN propre à l'application
 import { hashText } from "./utils.js";
+import { makePinRecord, verifyPin, lockoutLeft, lockoutFail, lockoutReset, fmtWait } from "./security.js";
 import { isNative, need } from "./native.js";
 
 const KEY = "appLock";
@@ -64,7 +65,7 @@ export async function applyLock({ device, pin, delay }) {
     if (pin === null) next.pin = null;
     else if (pin) {
         if (!/^\d{4,6}$/.test(pin)) throw new Error("Le code PIN doit contenir 4 à 6 chiffres");
-        next.pin = hashText(pin);
+        next.pin = await makePinRecord(pin);
     }
     save(next);
 }
@@ -81,6 +82,12 @@ export async function disableLock() {
 
 let showing = null;
 let resolveHidden = () => {};
+
+/* Limite d'essais : après 5 erreurs, attente de plus en plus longue (voir security.js) */
+const FAIL_KEY = "lockFails";
+const waitLeft = () => lockoutLeft(FAIL_KEY);
+const registerFail = () => lockoutFail(FAIL_KEY);
+const resetFails = () => lockoutReset(FAIL_KEY);
 
 const shuffle = (arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
@@ -120,7 +127,7 @@ export function showLockScreen({ cancelable = false } = {}) {
             else if (e.key === "Backspace") back();
             else if (e.key === "Enter") submit();
         };
-        const done = (ok) => { document.removeEventListener("keydown", onKey); el.remove(); showing = null; resolveHidden(); resolve(ok); };
+        const done = (ok) => { document.removeEventListener("keydown", onKey); clearInterval(timer); el.remove(); showing = null; resolveHidden(); resolve(ok); };
         const drawDots = () => {
             if (!dotsEl) return;
             const n = Math.max(4, entered.length);
@@ -132,18 +139,44 @@ export function showLockScreen({ cancelable = false } = {}) {
             el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake");
             try { if (navigator.vibrate) navigator.vibrate(150); } catch (e) { /* pas de vibreur */ }
         };
-        const check = () => hashText(entered) === cfg.pin;
+        let timer = null;
+        const lockedMsg = () => `Trop d'essais. Attendez ${fmtWait(waitLeft())}`;
+        const startCountdown = () => {
+            clearInterval(timer);
+            const tick = () => {
+                if (waitLeft() <= 0) { clearInterval(timer); status.textContent = ""; return; }
+                status.textContent = lockedMsg();
+            };
+            tick();
+            timer = setInterval(tick, 1000);
+        };
         function press(d) {
-            if (!cfg.pin || entered.length >= 6) return;
+            if (!cfg.pin || entered.length >= 6 || busy) return;
+            if (waitLeft() > 0) { startCountdown(); return; }
             entered += d; status.textContent = ""; drawDots();
-            if (entered.length >= 4 && check()) done(true);          // déverrouille dès que le code est juste
-            else if (entered.length === 6) wrong("Code incorrect");
+            // le nombre de chiffres du code est connu : validation automatique, sinon bouton OK
+            if (entered.length === (cfg.pin.n || 6)) submit();
         }
-        function back() { entered = entered.slice(0, -1); status.textContent = ""; drawDots(); }
-        function submit() {
-            if (!cfg.pin) return;
+        function back() { if (busy) return; entered = entered.slice(0, -1); status.textContent = ""; drawDots(); }
+        async function submit() {
+            if (!cfg.pin || busy) return;
+            if (waitLeft() > 0) { startCountdown(); return; }
             if (entered.length < 4) { status.textContent = "4 chiffres minimum"; return; }
-            if (check()) done(true); else wrong("Code incorrect");
+            busy = true;
+            let ok = false;
+            try { ok = await verifyPin(entered, cfg.pin, hashText); }
+            catch (e) { status.textContent = e.message; busy = false; return; }
+            if (ok) {
+                resetFails();
+                clearInterval(timer);
+                if (typeof cfg.pin === "string") { try { await applyLock({ pin: entered }); } catch (e) { /* ancien format conservé */ } }   // migration vers le hachage sécurisé
+                done(true);
+                return;
+            }
+            registerFail();
+            busy = false;
+            wrong(waitLeft() > 0 ? lockedMsg() : "Code incorrect");
+            if (waitLeft() > 0) startCountdown();
         }
         const tryDevice = async () => {
             if (busy) return;

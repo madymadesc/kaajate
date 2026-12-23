@@ -1,4 +1,5 @@
 // Aperçu (A4 jusqu'au ticket 58 mm) et partage du document en image
+import { safeColor, safeImage } from "../utils/security.js";
 import { escapeHtml, formatNumber, numberToLetters, loadScript, toast } from "../utils/utils.js";
 import { VENDOR } from "../utils/vendor.js";
 import { shareBlob } from "../utils/native.js";
@@ -26,13 +27,13 @@ const INFO_LABELS = [
 /** En-tête : 6 modèles (classique, bandeau, élégant, minimal, encadré, latéral) */
 export function buildHeader(e) {
     if (!e) return "";
-    const modele = e.modele || "classique";
-    if (modele === "peinture") return buildBanner(e, Object.assign({}, PEINTURE_MODELES[0], e.couleur ? { band: e.couleur } : {}));
+    const modele = ["classique", "bandeau", "elegant", "minimal", "encadre", "lateral", "peinture"].includes(e.modele) ? e.modele : "classique";
+    if (modele === "peinture") return buildBanner(e, Object.assign({}, PEINTURE_MODELES[0], safeColor(e.couleur) ? { band: safeColor(e.couleur) } : {}));
     const contacts = [e.telephone ? `Tél : ${escapeHtml(e.telephone)}` : "", e.adresse ? escapeHtml(e.adresse) : ""].filter(Boolean);
     return `
       <div class="hd hd-${modele}">
         <div class="hd-id">
-          ${e.logo ? `<img class="hd-logo" src="${e.logo}" alt="">` : ""}
+          ${safeImage(e.logo) ? `<img class="hd-logo" src="${safeImage(e.logo)}" alt="">` : ""}
           <div><div class="hd-nom">${escapeHtml(e.nom)}</div>${e.description ? `<div class="hd-desc">${escapeHtml(e.description).replace(/\n/g, "<br>")}</div>` : ""}</div>
         </div>
         ${contacts.length ? `<div class="hd-contact">${contacts.map(c => `<div>${c}</div>`).join("")}</div>` : ""}
@@ -65,7 +66,7 @@ export function buildDocHtml(doc, entete, format) {
     const isago = doc.isISAGO || doc.typeRecu === "ISAGO";
     const tva = doc.tvaEnabled !== false && !isago && doc.tvaRate > 0;
     const wm = doc.type === "recu" && doc.typeRecu ? doc.typeRecu.trim() : "";
-    const accent = (entete && entete.couleur) || localStorage.getItem("accent") || "#0f766e";
+    const accent = safeColor(entete && entete.couleur) || safeColor(localStorage.getItem("accent")) || "#0f766e";
 
     const infos = [];
     if (doc.type === "recu") {

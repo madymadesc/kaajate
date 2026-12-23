@@ -9,21 +9,20 @@
     "apk": "npm run sync && cd android && ./gradlew assembleDebug"
   },
   "dependencies": {
-    "@aparajita/capacitor-biometric-auth": "latest",
-    "@capacitor-community/contacts": "latest",
-    "@capacitor/android": "latest",
-    "@capacitor/core": "latest",
-    "@capacitor/app": "latest",
-    "@capacitor/filesystem": "latest",
-    "@capacitor/local-notifications": "latest",
-    "@capacitor/share": "latest",
+    "@aparajita/capacitor-biometric-auth": "^10.0.0",
+    "@capacitor-community/contacts": "^8.0.0",
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/local-notifications": "^9.0.1",
+    "@capacitor/share": "^9.0.2",
     "@fortawesome/fontawesome-free": "6.5.2",
     "@zxing/library": "0.21.3",
-    "html2canvas": "1.4.1",
-    "html2pdf.js": "0.10.1"
+    "html2canvas": "1.4.1"
   },
   "devDependencies": {
-    "@capacitor/assets": "latest",
-    "@capacitor/cli": "latest"
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.2.0"
   }
 }

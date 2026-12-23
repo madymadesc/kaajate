@@ -1,3 +1,4 @@
+import { cleanRecord, isSafeId } from "./security.js";
 export const STORES = ["clients", "impayes", "rappels", "ca", "registre", "masters", "produits", "documents", "ussd", "services", "settings", "entetes", "ventes", "coffre", "epargne"];
 const DB_NAME = "kaajate";
 const DB_VERSION = 4;
@@ -54,9 +55,10 @@ export function dbGet(store, id) {
 /** Crée ou met à jour (id généré si absent) */
 export async function dbPut(store, rec) {
     const now = Date.now();
-    const full = Object.assign({}, rec);
-    if (!full.id)
-        full.id = uid();
+    let full = Object.assign({}, rec);
+    if (!isSafeId(full.id))
+        full.id = uid();   // identifiant absent ou douteux : on en crée un nouveau
+    full = cleanRecord(full) || { id: uid() };
     if (!full.createdAt)
         full.createdAt = now;
     full.updatedAt = now;
@@ -79,7 +81,10 @@ export async function dbDelete(store, ids) {
 }
 /** Écriture brute pour la synchro (ne touche pas updatedAt, ne déclenche pas de synchro) */
 export function dbPutRaw(store, rec) {
-    return request(store, "readwrite", s => s.put(rec));
+    const clean = cleanRecord(rec);   // refuse les identifiants et clés dangereux (données du cloud, sauvegarde importée)
+    if (!clean || STORES.indexOf(store) === -1)
+        return Promise.resolve();
+    return request(store, "readwrite", s => s.put(clean));
 }
 export function dbClearAll() {
     return openDb().then(db => new Promise((resolve, reject) => {

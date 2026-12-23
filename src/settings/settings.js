@@ -5,6 +5,7 @@ import { SERVICES, cardHtml } from "../utils/services.js";
 import { getPrefs, setPrefs, requestNotifPermission } from "../notifications/notifications.js";
 import { getSliderPrefs, setSliderPrefs, SLIDE_TYPES } from "../home/slider.js";
 import { saveBlob } from "../utils/native.js";
+import { safeColor, isSafeId, cleanRecord } from "../utils/security.js";
 import { getTabConfig, setTabConfig, defaultItems, buildTabBar, isTabBarEnabled, setTabBarEnabled, showsTabBar, TAB_CHOICES, TAB_STYLES } from "../utils/tabbar.js";
 import { getLock, applyLock, setDelay, showLockScreen, deviceLockAvailable } from "../utils/lock.js";
 
@@ -81,7 +82,7 @@ export class SettingsModule {
 
     /* ----- couleurs ----- */
     renderColors() {
-        const accent = localStorage.getItem("accent");
+        const accent = safeColor(localStorage.getItem("accent"));
         const custom = !!accent && !COLORS.some(c => c.hex === accent);
         $("swatches").innerHTML = COLORS.map(c => `
           <button class="swatch ${(accent || null) === c.hex ? "active" : ""}" data-hex="${c.hex || ""}"
@@ -292,7 +293,9 @@ export class SettingsModule {
     async importData(file) {
         if (!file) return;
         try {
+            if (file.size > 20 * 1024 * 1024) throw new Error("Fichier trop volumineux (20 Mo maximum)");
             const data = JSON.parse(await file.text());
+            if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("Fichier non reconnu");
             if (!data.app && Array.isArray(data.documents) && Array.isArray(data.entetes)) {
                 toast(`${await this.importCsc(data)} éléments importés depuis CSC Print`, 3500, "success");
                 $("import-file").value = "";
@@ -302,7 +305,8 @@ export class SettingsModule {
             let count = 0;
             for (const s of STORES) {
                 for (const rec of Array.isArray(data[s]) ? data[s] : []) {
-                    if (rec && rec.id) { await dbPut(s, rec); count++; }
+                    const clean = cleanRecord(rec);   // identifiant valide, sans clés dangereuses
+                    if (clean) { await dbPut(s, clean); count++; }
                 }
             }
             toast(`${count} éléments importés`, 3000, "success");

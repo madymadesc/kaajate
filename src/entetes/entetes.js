@@ -1,4 +1,5 @@
 import { toast, confirmation, escapeHtml, resizeImage } from "../utils/utils.js";
+import { safeColor } from "../utils/security.js";
 import { dbAll, dbPut, dbDelete, dbGet } from "../utils/db.js";
 import { enableSwipe } from "../utils/swipe.js";
 import { openDetail } from "../utils/detail.js";
@@ -10,7 +11,7 @@ const $ = (id) => document.getElementById(id);
 const TEXT = { nom: "en-nom", description: "en-description", telephone: "en-telephone", adresse: "en-adresse", footerNote: "en-note" };
 
 /** Aperçu miniature d'un en-tête + pied de page */
-const sheet = (e) => `<div class="tpl-inner" style="--pa:${e.couleur || localStorage.getItem("accent") || "#0f766e"}">${buildHeader(e)}<div class="tpl-body">...</div>${buildFooter(e)}</div>`;
+const sheet = (e) => `<div class="tpl-inner" style="--pa:${safeColor(e.couleur) || safeColor(localStorage.getItem("accent")) || "#0f766e"}">${buildHeader(e)}<div class="tpl-body">...</div>${buildFooter(e)}</div>`;
 
 export class EntetesModule {
     constructor() {
@@ -38,7 +39,7 @@ export class EntetesModule {
             item.className = "item";
             item.dataset.id = e.id;
             item.innerHTML = `
-              <span class="color-dot" style="background:${e.couleur || "var(--primary)"}"></span>
+              <span class="color-dot" style="background:${safeColor(e.couleur) || "var(--primary)"}"></span>
               <div class="item-main">
                 <div class="item-title">${escapeHtml(e.nom)} ${e.parDefaut ? `<span class="badge">Défaut</span>` : ""}</div>
                 <div class="item-sub">${escapeHtml((MODELES.find(m => m.id === (e.modele || "classique")) || MODELES[0]).label)}${e.telephone ? " · " + escapeHtml(e.telephone) : ""}</div>
@@ -102,7 +103,7 @@ export class EntetesModule {
         $("en-modele").innerHTML = MODELES.map(m => `<button type="button" class="choice ${m.id === this.state.modele ? "active" : ""}" data-modele="${m.id}"><i class="fas ${m.icon}"></i><span>${m.label}</span></button>`).join("");
         const custom = this.state.couleur && !COULEURS.includes(this.state.couleur);
         $("en-couleurs").innerHTML = COULEURS.map(c => `<button type="button" class="swatch ${c === this.state.couleur ? "active" : ""}" data-color="${c}" style="--c:${c || "var(--primary)"}" title="${c || "Couleur de l'application"}"></button>`).join("") +
-            `<label class="swatch swatch-custom ${custom ? "active" : ""}"><i class="fas fa-eye-dropper"></i><input type="color" id="en-couleur-custom" value="${custom ? this.state.couleur : "#0f766e"}" /></label>`;
+            `<label class="swatch swatch-custom ${custom ? "active" : ""}"><i class="fas fa-eye-dropper"></i><input type="color" id="en-couleur-custom" value="${custom ? (safeColor(this.state.couleur) || "#0f766e") : "#0f766e"}" /></label>`;
         $("en-logo-clear").classList.toggle("hidden", !this.state.logo);
     }
 

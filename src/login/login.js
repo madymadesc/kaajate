@@ -36,9 +36,14 @@ export class LoginModule {
         }
         this.busy = false;
     }
-    check(email, password) {
+    // à la connexion on ne refuse pas les anciens mots de passe courts ; l'inscription impose un mot de passe solide
+    check(email, password, strict = false) {
         if (!EMAIL_RE.test(email)) { toast("Adresse e-mail invalide", 3000, "error"); return false; }
-        if (password.length < 6) { toast("Mot de passe : 6 caractères minimum", 3000, "error"); return false; }
+        if (!password) { toast("Saisissez votre mot de passe", 3000, "error"); return false; }
+        if (strict) {
+            if (password.length < 8) { toast("Mot de passe : 8 caractères minimum", 3000, "error"); return false; }
+            if (/^\d+$/.test(password) || /^(.)\1+$/.test(password)) { toast("Choisissez un mot de passe moins évident (lettres et chiffres)", 3500, "error"); return false; }
+        }
         return true;
     }
     async handleLogin() {
@@ -54,7 +59,7 @@ export class LoginModule {
     async handleSignup() {
         const email = this.$("su-email").value.trim(), phone = this.$("su-phone").value.trim();
         const password = this.$("su-password").value, again = this.$("su-password2").value;
-        if (!this.check(email, password))
+        if (!this.check(email, password, true))
             return;
         if (!PHONE_RE.test(phone)) { toast("Numéro de téléphone invalide", 3000, "error"); return; }
         if (password !== again) { toast("Les mots de passe sont différents", 3000, "error"); return; }

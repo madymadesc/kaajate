@@ -28,5 +28,20 @@ create policy "supprimer ses données" on public.records for delete using (auth.
 grant select, insert, update, delete on table public.records to authenticated;
 grant select, insert, update, delete on table public.records to service_role;
 
+
+-- ---------- Sécurité renforcée ----------
+-- Aucun accès pour les visiteurs non connectés (anon)
+revoke all on table public.records from anon;
+
+-- Contrôle des données reçues : types connus, identifiant court, taille limitée à 1 Mo par ligne
+-- (« not valid » : ne bloque pas les lignes déjà présentes, vérifie toutes les nouvelles)
+alter table public.records drop constraint if exists records_valid;
+alter table public.records add constraint records_valid check (
+  store in ('clients', 'impayes', 'rappels', 'ca', 'registre', 'masters', 'produits', 'documents', 'ussd', 'services', 'settings', 'entetes', 'ventes', 'coffre', 'epargne')
+  and char_length(id) between 1 and 64
+  and pg_column_size(data) < 1000000
+  and updated_at > 0
+) not valid;
+
 -- Demande à l'API de relire le schéma
 notify pgrst, 'reload schema';

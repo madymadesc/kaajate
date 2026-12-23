@@ -3,5 +3,12 @@
   "appName": "KaaJate",
   "webDir": "www",
   "backgroundColor": "#f3f4f6",
-  "server": { "androidScheme": "https" }
+  "server": {
+    "androidScheme": "https"
+  },
+  "loggingBehavior": "none",
+  "android": {
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  }
 }

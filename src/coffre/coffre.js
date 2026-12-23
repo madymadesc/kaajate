@@ -1,4 +1,5 @@
 import { toast, confirmation, escapeHtml, formatNumber, todayStr, hashText } from "../utils/utils.js";
+import { makePinRecord, verifyPin, lockoutLeft, lockoutFail, lockoutReset, fmtWait } from "../utils/security.js";
 import { dbAll, dbPut, dbDelete, dbGet } from "../utils/db.js";
 import { enableSwipe } from "../utils/swipe.js";
 import { takePending } from "../utils/pending.js";
@@ -6,7 +7,9 @@ import { openDetail } from "../utils/detail.js";
 import { paged, renderMore } from "../utils/more.js";
 
 const $ = (id) => document.getElementById(id);
-const PIN_KEY = "coffrePin";
+const PIN_KEY = "coffrePin", FAIL_KEY = "coffreFails";
+/** Code enregistré : ancienne chaîne simple, ou nouvel enregistrement salé (JSON) */
+const readPin = () => { const v = localStorage.getItem(PIN_KEY); if (!v) return null; return v.startsWith("{") ? JSON.parse(v) : v; };
 
 export class CoffreModule {
     constructor() {
@@ -76,10 +79,11 @@ export class CoffreModule {
             $("cf-pin").classList.remove("hidden");
         });
         $("cf-pin-close").addEventListener("click", () => $("cf-pin").classList.add("hidden"));
-        $("cf-pin-save").addEventListener("click", () => {
+        $("cf-pin-save").addEventListener("click", async () => {
             const pin = $("cf-new-pin").value.trim();
             if (!/^\d{4,6}$/.test(pin)) { toast("Le code doit contenir 4 à 6 chiffres", 3000, "error"); return; }
-            localStorage.setItem(PIN_KEY, hashText(pin));
+            localStorage.setItem(PIN_KEY, JSON.stringify(await makePinRecord(pin)));
+            lockoutReset(FAIL_KEY);
             $("cf-pin").classList.add("hidden");
             toast("Code enregistré", 2500, "success");
         });
@@ -90,14 +94,25 @@ export class CoffreModule {
         });
     }
 
-    unlock() {
-        if (hashText($("cf-code").value.trim()) === localStorage.getItem(PIN_KEY)) {
+    async unlock() {
+        if (this.checking) return;
+        const wait = lockoutLeft(FAIL_KEY);
+        if (wait > 0) { toast(`Trop d'essais. Attendez ${fmtWait(wait)}`, 3500, "error"); $("cf-code").value = ""; return; }
+        this.checking = true;
+        const typed = $("cf-code").value.trim();
+        $("cf-code").value = "";
+        let ok = false;
+        try { ok = await verifyPin(typed, readPin(), hashText); } catch (e) { toast(e.message, 3500, "error"); }
+        this.checking = false;
+        if (ok) {
+            lockoutReset(FAIL_KEY);
+            if (typeof readPin() === "string") localStorage.setItem(PIN_KEY, JSON.stringify(await makePinRecord(typed)));   // migration vers le hachage sécurisé
             this.unlocked = true;
-            $("cf-code").value = "";
             this.refreshLock();
         } else {
-            toast("Code incorrect", 2500, "error");
-            $("cf-code").value = "";
+            lockoutFail(FAIL_KEY);
+            const w = lockoutLeft(FAIL_KEY);
+            toast(w > 0 ? `Trop d'essais. Attendez ${fmtWait(w)}` : "Code incorrect", 3000, "error");
         }
     }
 
