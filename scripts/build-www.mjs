@@ -13,6 +13,12 @@ for (const item of ["main.js", "manifest.json", "src", "assets"].concat(web ? ["
     fs.cpSync(path.join(root, item), path.join(out, item), { recursive: true });
 }
 
+// Version de l'application = celle de update.json (un seul endroit à modifier pour publier une nouvelle version)
+const release = JSON.parse(fs.readFileSync(path.join(root, "update.json"), "utf8"));
+if (!/^\d+\.\d+\.\d+$/.test(release.version)) throw new Error("update.json : « version » doit être de la forme 1.4.0");
+const versionFile = path.join(out, "src", "utils", "version.js");
+fs.writeFileSync(versionFile, fs.readFileSync(versionFile, "utf8").replace(/APP_VERSION = "[^"]*"/, `APP_VERSION = "${release.version}"`));
+
 // Bibliothèques embarquées : l'application fonctionne sans Internet
 const vendor = path.join(out, "vendor");
 const take = (from, to) => {

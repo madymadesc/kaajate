@@ -18,6 +18,15 @@ const lines = [
 const missing = lines.filter(l => !xml.includes(l.match(/android:name="([^"]+)"/)[1]));
 if (missing.length) xml = xml.replace(/<\/manifest>\s*$/, `    ${missing.join("\n    ")}\n</manifest>\n`);
 
+// 3) Numéro de version Android (indispensable pour que les mises à jour s'installent par-dessus l'ancienne version)
+const rel = JSON.parse(fs.readFileSync("update.json", "utf8"));
+const [maj, min, pat] = rel.version.split(".").map(Number);
+const gradleFile = "android/app/build.gradle";
+let gradle = fs.readFileSync(gradleFile, "utf8");
+gradle = gradle.replace(/versionCode\s+\d+/, `versionCode ${maj * 10000 + min * 100 + pat}`).replace(/versionName\s+"[^"]*"/, `versionName "${rel.version}"`);
+fs.writeFileSync(gradleFile, gradle);
+console.log("Version Android :", rel.version, "(code", maj * 10000 + min * 100 + pat + ")");
+
 // 2) Sécurité : pas de copie des données de l'application (adb backup, sauvegarde cloud) et pas de trafic non chiffré
 xml = xml.replace('android:allowBackup="true"', 'android:allowBackup="false"');
 if (!xml.includes("usesCleartextTraffic")) xml = xml.replace("<application", '<application\n        android:usesCleartextTraffic="false"');

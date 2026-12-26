@@ -2,6 +2,8 @@ import { getAuth, signOut } from "../utils/sync.js";
 import { toast, confirmation, navigateTo } from "../utils/utils.js";
 import { SERVICES, cardHtml, getFavorites, setFavorites } from "../utils/services.js";
 import { HomeSlider } from "./slider.js";
+import { checkForUpdate, showUpdatePopup } from "../utils/updater.js";
+import { APP_VERSION } from "../utils/version.js";
 import { getOperations, opItemHtml, enableOpGestures } from "../operations/ops.js";
 export class HomeModule {
     constructor() {
@@ -11,6 +13,7 @@ export class HomeModule {
         enableOpGestures(document.getElementById("recent-list"), (el) => this.recent && this.recent.get(el.dataset.key), () => this.renderRecent());
         window.addEventListener("kaajate:pulled", this.onPulled);
         this.slider = new HomeSlider();
+        this.initUpdate();
         this.renderFavorites();
         this.renderRecent();
         this.bindAccount();
@@ -57,6 +60,26 @@ export class HomeModule {
                 });
             });
         });
+    }
+    /** Affiche « Mise à jour disponible » dans le menu quand une nouvelle version de l'APK est publiée */
+    async initUpdate() {
+        const v = document.getElementById("app-version");
+        if (v) v.textContent = "KaaJate · version " + APP_VERSION;
+        const btn = document.getElementById("update-btn");
+        const update = await checkForUpdate();
+        if (!btn || !update || !btn.isConnected) return;
+        btn.classList.remove("hidden");
+        document.getElementById("menu-toggle")?.classList.add("has-update");
+        btn.addEventListener("click", () => {
+            document.getElementById("sideMenu")?.classList.remove("visible");
+            document.getElementById("menu-overlay")?.classList.add("hidden");
+            showUpdatePopup(update);
+        });
+        // mise à jour obligatoire : la fenêtre s'ouvre toute seule, une fois par ouverture de l'application
+        if (update.mandatory && !sessionStorage.getItem("updateShown")) {
+            sessionStorage.setItem("updateShown", "1");
+            showUpdatePopup(update);
+        }
     }
     bindMenuToggle() {
         const sideMenu = document.getElementById("sideMenu");

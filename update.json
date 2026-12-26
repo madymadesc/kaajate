@@ -1,0 +1,10 @@
+{
+  "version": "1.4.0",
+  "mandatory": false,
+  "notes": [
+    "Nouveau logo et écran de déverrouillage (code PIN et empreinte)",
+    "Bandeau d'informations sur l'accueil",
+    "Partage des documents en image",
+    "Sécurité renforcée"
+  ]
+}

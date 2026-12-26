@@ -5,6 +5,7 @@ import { RappelModule } from "../rappel/rappel.js";
 import { CaModule } from "../ca/ca.js";
 import { RegistreModule } from "../registre/registre.js";
 import { ContactModule } from "../contact/contact.js";
+import { AproposModule } from "../apropos/apropos.js";
 import { RecuRapideModule } from "../recu-rapide/recu-rapide.js";
 import { PeintureModule } from "../peinture/peinture.js";
 import { EpargneModule } from "../epargne/epargne.js";
@@ -44,7 +45,7 @@ const ROUTES = {
     entetes: { html: "src/entetes/entetes.html", make: () => new EntetesModule() },
     coffre: { html: "src/coffre/coffre.html", make: () => new CoffreModule() },
     profile: { html: "src/profile/profile.html", make: () => new ProfileModule() },
-    apropos: { html: "src/apropos/apropos.html" },
+    apropos: { html: "src/apropos/apropos.html", make: () => new AproposModule() },
     settings: { html: "src/settings/settings.html", make: () => new SettingsModule() }
 };
 
