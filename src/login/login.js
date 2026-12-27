@@ -1,5 +1,5 @@
 import { toast, showPopup, bindPasswordEyes } from "../utils/utils.js";
-import { signIn, signUp, resetPassword, continueAsGuest, isConfigured, syncNow, getSyncError } from "../utils/sync.js";
+import { signIn, signUp, resetPassword, continueAsGuest, isConfigured, syncNow, getSyncError, startOAuth } from "../utils/sync.js";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_RE = /^\+?[0-9][0-9 .-]{6,17}$/;
 export class LoginModule {
@@ -12,6 +12,10 @@ export class LoginModule {
         bindPasswordEyes();
         $("form-login").addEventListener("submit", (e) => { e.preventDefault(); this.run(() => this.handleLogin()); });
         $("form-signup").addEventListener("submit", (e) => { e.preventDefault(); this.run(() => this.handleSignup()); });
+        document.querySelectorAll(".social-btn").forEach(b => b.addEventListener("click", () => this.run(async () => {
+            toast("Ouverture de " + (b.dataset.provider === "google" ? "Google" : "Facebook") + "…", 2500, "info");
+            await startOAuth(b.dataset.provider);
+        })));
         $("guest-btn").addEventListener("click", () => this.run(() => this.handleGuest()));
         $("forgot-link").addEventListener("click", (e) => { e.preventDefault(); this.handleReset(); });
     }

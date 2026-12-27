@@ -29,7 +29,7 @@ export class HomeModule {
         const btn = document.getElementById("logout");
         const isUser = !!auth && auth.mode === "user";
         if (name)
-            name.textContent = isUser ? (auth.email || "Connecté") : "Invité";
+            name.textContent = isUser ? (auth.email || (auth.provider === "facebook" ? "Compte Facebook" : "Connecté")) : "Invité";
         const avatar = document.getElementById("sm-avatar");
         if (avatar && isUser && auth.email)
             avatar.textContent = auth.email.charAt(0).toUpperCase();

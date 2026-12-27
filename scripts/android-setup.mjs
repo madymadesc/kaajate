@@ -27,6 +27,16 @@ gradle = gradle.replace(/versionCode\s+\d+/, `versionCode ${maj * 10000 + min * 
 fs.writeFileSync(gradleFile, gradle);
 console.log("Version Android :", rel.version, "(code", maj * 10000 + min * 100 + pat + ")");
 
+// 4) Lien profond com.kaajate.app://auth : retour de la connexion Google / Facebook faite dans le navigateur
+if (!xml.includes('android:scheme="com.kaajate.app"'))
+    xml = xml.replace("</activity>", `    <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="com.kaajate.app" android:host="auth" />
+            </intent-filter>
+        </activity>`);
+
 // 2) Sécurité : pas de copie des données de l'application (adb backup, sauvegarde cloud) et pas de trafic non chiffré
 xml = xml.replace('android:allowBackup="true"', 'android:allowBackup="false"');
 if (!xml.includes("usesCleartextTraffic")) xml = xml.replace("<application", '<application\n        android:usesCleartextTraffic="false"');

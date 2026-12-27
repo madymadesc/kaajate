@@ -55,9 +55,9 @@ export class ProfileModule {
     async load() {
         const auth = await getAuth();
         const isUser = !!auth && auth.mode === "user";
-        document.getElementById("profile-account").textContent = isUser ? `Connecté : ${auth.email}${auth.phone ? " · " + auth.phone : ""}` : "Mode sans compte : vos données restent sur cet appareil.";
+        document.getElementById("profile-account").textContent = isUser ? `Connecté : ${auth.email || "compte " + (auth.provider || "")}${auth.phone ? " · " + auth.phone : ""}${auth.provider === "google" ? " (Google)" : auth.provider === "facebook" ? " (Facebook)" : ""}` : "Mode sans compte : vos données restent sur cet appareil.";
         document.getElementById("profile-login").classList.toggle("hidden", isUser);
-        document.getElementById("profile-pw-panel").classList.toggle("hidden", !isUser);
+        document.getElementById("profile-pw-panel").classList.toggle("hidden", !isUser || (auth.provider && auth.provider !== "email"));   // pas de mot de passe pour un compte Google / Facebook
         document.getElementById("sync-now").classList.toggle("hidden", !isUser);
         document.getElementById("sync-all").classList.toggle("hidden", !isUser);
         document.getElementById("sync-mode-row").classList.toggle("hidden", !isUser);
