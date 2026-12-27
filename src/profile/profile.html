@@ -3,30 +3,41 @@
   <h1 class="app-title">Profil</h1>
 </header>
 <div class="app-container">
-  <div class="panel">
-    <h3><i class="fas fa-user-circle"></i> Compte</h3>
-    <p id="profile-account"></p>
-    <a href="#login" id="profile-login" class="button hidden">Se connecter</a>
-  </div>
-  <div class="panel hidden" id="profile-pw-panel">
-    <h3><i class="fas fa-key"></i> Mot de passe</h3>
-    <div class="form-stack">
+  <div class="fold-list">
+  <details class="fold" data-acc open>
+    <summary><span><i class="fas fa-user-circle"></i>Compte</span><small>connexion et identité</small></summary>
+    <div class="fold-body">
+      <p id="profile-account"></p>
+      <a href="#login" id="profile-login" class="button hidden">Se connecter</a>
+    </div>
+  </details>
+
+  <details class="fold hidden" data-acc id="profile-pw-panel">
+    <summary><span><i class="fas fa-key"></i>Mot de passe</span><small>modifier mon mot de passe</small></summary>
+    <div class="fold-body">
       <div class="pw-field"><input id="pw-current" type="password" class="input" placeholder="Mot de passe actuel" autocomplete="current-password" /><button type="button" class="pw-eye" aria-label="Afficher le mot de passe"><i class="fas fa-eye"></i></button></div>
       <div class="pw-field"><input id="pw-new" type="password" class="input" placeholder="Nouveau mot de passe" autocomplete="new-password" /><button type="button" class="pw-eye" aria-label="Afficher le mot de passe"><i class="fas fa-eye"></i></button></div>
       <div class="pw-field"><input id="pw-new2" type="password" class="input" placeholder="Confirmer le nouveau mot de passe" autocomplete="new-password" /><button type="button" class="pw-eye" aria-label="Afficher le mot de passe"><i class="fas fa-eye"></i></button></div>
       <button id="pw-save" class="button">Modifier le mot de passe</button>
     </div>
-  </div>
-  <div class="panel" id="profile-sync-panel">
-    <h3><i class="fas fa-cloud"></i> Synchronisation</h3>
-    <p id="sync-status"></p>
-    <div id="sync-mode-row" class="field hidden"><label for="sync-mode">Synchronisation automatique</label><select id="sync-mode" class="input"></select></div>
-    <button id="sync-now" class="button hidden"><i class="fas fa-sync"></i> Synchroniser</button>
-    <button id="sync-all" class="button-outline small hidden"><i class="fas fa-cloud-download-alt"></i> Tout resynchroniser</button>
-  </div>
-  <div class="panel">
-    <h3><i class="fas fa-heading"></i> Ma boutique</h3>
-    <p>Le nom, le téléphone, l'adresse et le pied de page de vos reçus, factures et devis se gèrent dans « En-têtes & pieds de page ».</p>
-    <a href="#entetes" class="button-outline">Gérer mes en-têtes</a>
+  </details>
+
+  <details class="fold" data-acc id="profile-sync-panel">
+    <summary><span><i class="fas fa-cloud"></i>Synchronisation</span><small>automatique et manuelle</small></summary>
+    <div class="fold-body">
+      <p id="sync-status"></p>
+      <div id="sync-mode-row" class="field hidden"><label for="sync-mode">Synchronisation automatique</label><select id="sync-mode" class="input"></select></div>
+      <button id="sync-now" class="button hidden"><i class="fas fa-sync"></i> Synchroniser</button>
+      <button id="sync-all" class="button-outline small hidden"><i class="fas fa-cloud-download-alt"></i> Tout resynchroniser</button>
+    </div>
+  </details>
+
+  <details class="fold" data-acc>
+    <summary><span><i class="fas fa-heading"></i>Ma boutique</span><small>en-têtes des documents</small></summary>
+    <div class="fold-body">
+      <p>Le nom, le téléphone, l'adresse et le pied de page de vos reçus, factures et devis se gèrent dans « En-têtes & pieds de page ».</p>
+      <a href="#entetes" class="button-outline">Gérer mes en-têtes</a>
+    </div>
+  </details>
   </div>
 </div>

@@ -11,6 +11,9 @@ export class ProfileModule {
         sel.innerHTML = SYNC_MODES.map(([v, label]) => `<option value="${v}">${label}</option>`).join("");
         sel.value = getSyncMode();
         sel.addEventListener("change", () => { setSyncMode(sel.value); toast("Synchronisation automatique : " + sel.options[sel.selectedIndex].text.toLowerCase(), 2500, "success"); });
+        // un seul bloc ouvert à la fois, comme dans les Paramètres
+        const blocks = Array.from(document.querySelectorAll("details[data-acc]"));
+        blocks.forEach(d => d.addEventListener("toggle", () => { if (d.open) blocks.forEach(o => { if (o !== d) o.open = false; }); }));
         bindPasswordEyes();
         document.getElementById("pw-save").addEventListener("click", () => this.savePassword());
         this.load();
