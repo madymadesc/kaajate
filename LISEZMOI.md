@@ -5,7 +5,7 @@ Application de gestion de commerce : ventes, reçus, factures, devis, devis pein
 
 ## 1. Lancer le site
 Ouvrez `index.html` (aperçu de l'éditeur) ou hébergez le dossier (GitHub Pages, Netlify...). Le mode hors-ligne et l'installation sur l'écran d'accueil exigent **https**.
-À chaque mise à jour, changez le numéro de version du cache dans `sw.js` (`kaajate-v11` → `kaajate-v12`...).
+Le numéro de version est unique : il se règle avec `npm run version:set -- 1.4.1` (voir `MISES-A-JOUR.md`). Le cache hors-ligne du site suit ce numéro automatiquement.
 
 ## 2. Compte et synchronisation (Supabase)
 1. Supabase > **SQL Editor** : collez `supabase.sql` puis **Run** (une seule fois).

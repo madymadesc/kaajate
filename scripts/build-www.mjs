@@ -40,6 +40,6 @@ const core = web ? "" : '<script src="vendor/capacitor.js"></script>\n  ';
 fs.writeFileSync(path.join(out, "vendor", "config.js"), `window.KAAJATE_VENDOR = ${JSON.stringify(local)};\n`);
 html = html.replace('<script type="module" src="main.js"></script>', `${core}<script src="vendor/config.js"></script>\n  <script type="module" src="main.js"></script>`);
 // service worker du site web : plus de bibliothèques chargées depuis des CDN externes
-if (web) fs.writeFileSync(path.join(out, "sw.js"), fs.readFileSync(path.join(root, "sw.js"), "utf8").replace(/var CDN = \[[\s\S]*?\];/, "var CDN = [];"));
+if (web) fs.writeFileSync(path.join(out, "sw.js"), fs.readFileSync(path.join(root, "sw.js"), "utf8").replace(/var CDN = \[[\s\S]*?\];/, "var CDN = [];").replace(/var CACHE = "[^"]*";/, `var CACHE = "kaajate-${release.version}-${(process.env.COMMIT_REF || Date.now().toString(36)).slice(0, 7)}";`));
 fs.writeFileSync(path.join(out, "index.html"), html);
 console.log("www/ prêt :", fs.readdirSync(out).join(", "));

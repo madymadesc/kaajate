@@ -5,6 +5,10 @@ on:
   push:
     branches: [main, master]
 
+# Nécessaire pour publier la release GitHub (l'APK téléchargeable par l'application)
+permissions:
+  contents: write
+
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -24,7 +28,10 @@ jobs:
           java-version: 21
 
       - name: Installer les dépendances
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund   # versions exactes du fichier package-lock.json
+
+      - name: Mettre toutes les versions d'accord avec update.json
+        run: node scripts/set-version.mjs --ci
 
       - name: Préparer le site (dossier www)
         run: npm run www
@@ -33,7 +40,7 @@ jobs:
         run: |
           if [ ! -d android ]; then npx cap add android; fi
 
-      - name: Ajouter les autorisations (caméra, contacts, biométrie)
+      - name: Autorisations, sécurité et numéro de version Android
         run: node scripts/android-setup.mjs
 
       - name: Générer les icônes Android
@@ -76,3 +83,32 @@ jobs:
         with:
           name: KaaJate-apk
           path: KaaJate.apk
+
+      # La release GitHub contient l'APK : c'est là que l'application vient chercher les mises à jour.
+      # Le numéro de version et les notes viennent du fichier update.json.
+      - name: Lire la version à publier
+        id: ver
+        run: |
+          VERSION=$(node -e "console.log(JSON.parse(require('fs').readFileSync('update.json','utf8')).version)")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
+          node -e "const r=JSON.parse(require('fs').readFileSync('update.json','utf8'));console.log((r.notes||[]).map(n=>'- '+n).join('\n')||'Nouvelle version')" > release-notes.md
+          echo "Version à publier : $VERSION (tag v$VERSION)"
+
+      - name: Publier la release GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          TAG="${{ steps.ver.outputs.tag }}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "La release $TAG existe : l'APK est remplacé"
+            gh release upload "$TAG" KaaJate.apk --clobber
+          else
+            gh release create "$TAG" KaaJate.apk \
+              --title "KaaJate ${{ steps.ver.outputs.version }}" \
+              --notes-file release-notes.md \
+              --target "$GITHUB_SHA" --latest
+          fi
+          echo "### Release publiée : $TAG" >> "$GITHUB_STEP_SUMMARY"
+          echo "https://github.com/$GH_REPO/releases/tag/$TAG" >> "$GITHUB_STEP_SUMMARY"

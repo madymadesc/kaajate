@@ -23,5 +23,5 @@ Prépare le site (`npm run www`) avec les bibliothèques embarquées (icônes, l
 
 ## À savoir
 - L'APK produit est un APK de **test** (« debug ») : il s'installe directement. Pour le Play Store il faudra un APK/AAB signé (clé de signature à ajouter dans les « Secrets » GitHub).
-- Les versions des plugins sont en `latest` : si un jour une mise à jour casse la construction, ouvrez le journal de l'étape en erreur dans l'onglet Actions.
+- Les versions des plugins sont figées dans `package-lock.json` : la construction donne toujours le même résultat. Si elle échoue, ouvrez le journal de l'étape en erreur dans l'onglet Actions.
 - Changer l'identifiant de l'application : `appId` dans `capacitor.config.json`.

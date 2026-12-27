@@ -1,12 +1,13 @@
 {
   "name": "kaajate",
-  "version": "1.0.0",
+  "version": "1.4.0",
   "private": true,
   "description": "KaaJate : gestion de commerce (ventes, reçus, factures, impayés, épargne...)",
   "scripts": {
     "www": "node scripts/build-www.mjs",
     "sync": "npm run www && npx cap sync android",
-    "apk": "npm run sync && cd android && ./gradlew assembleDebug"
+    "apk": "npm run sync && cd android && ./gradlew assembleDebug",
+    "version:set": "node scripts/set-version.mjs"
   },
   "dependencies": {
     "@aparajita/capacitor-biometric-auth": "^10.0.0",
