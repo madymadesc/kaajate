@@ -168,7 +168,6 @@ export class EpargneModule {
         });
         $("ep-search").addEventListener("input", (e) => { this.search = e.target.value; this.refresh(); });
         $("ep-add").addEventListener("click", () => this.openForm(null, "depot"));
-        $("ep-back").addEventListener("click", () => this.onBack());
         $("ep-deposit").addEventListener("click", () => this.openForm(null, "depot", this.selected));
         $("ep-withdraw").addEventListener("click", () => this.openForm(null, "retrait", this.selected));
         $("ep-form-close").addEventListener("click", () => $("ep-form").classList.add("hidden"));

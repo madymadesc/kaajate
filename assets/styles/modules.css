@@ -1,7 +1,7 @@
 /* ===== KaaJate : écrans (design plat, sans dégradés) ===== */
 
 /* Bandeau de total */
-.summary { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; margin-bottom: 12px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--primary); border-radius: var(--radius-md); }
+.summary { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; margin-bottom: 12px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); }
 .summary-label { flex: 1 0 100%; font-size: .8rem; color: var(--muted); }
 .summary-value { font-size: 1.6rem; font-weight: 700; }
 .summary-sub { flex: 1 0 100%; font-size: .8rem; color: var(--muted); }
@@ -138,7 +138,7 @@ body { overflow-x: hidden; }
 /* Impayés, épargne : reste à payer et progression */
 .progress { height: 6px; margin-top: 6px; overflow: hidden; background: var(--border); border-radius: 999px; }
 .progress > span { display: block; height: 100%; background: var(--primary); }
-.debt-hero { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--primary); border-radius: var(--radius-md); }
+.debt-hero { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); }
 .debt-hero-label { font-size: .8rem; color: var(--muted); }
 .debt-hero-value { font-size: 1.8rem; font-weight: 700; }
 .debt-hero-sub { font-size: .84rem; color: var(--muted); }
@@ -253,3 +253,177 @@ body { overflow-x: hidden; }
 .store-btn small { font-size: .68rem; font-weight: 400; opacity: .85; text-transform: uppercase; letter-spacing: .03em; }
 #about-download { text-align: center; }
 #about-download p { margin: 6px 0 12px; }
+
+/* =====================================================================
+   Habillage « nouvelle maquette » (styles uniquement)
+   Pas de color-mix() : html2canvas (partage des documents) ne le lit pas.
+   ===================================================================== */
+
+/* En-tête bleu arrondi */
+.app-header { gap: 10px; border-radius: 0 0 22px 22px; background: linear-gradient(135deg, rgba(0, 0, 0, .12), rgba(255, 255, 255, 0) 55%, rgba(255, 255, 255, .14)), var(--header); box-shadow: var(--shadow-md); }
+.app-title { font-weight: 700; }
+.app-header .menu-toggle { flex: none; border-radius: 50%; background: rgba(255, 255, 255, .12); }
+.app-header .notif-btn { border-radius: 50%; background: rgba(255, 255, 255, .12); }
+
+/* Boutons, champs, fenêtres */
+.button, .login-button:not(.login-ghost), .login-tab.active { background: linear-gradient(135deg, rgba(255, 255, 255, .12), rgba(0, 0, 0, .14)), var(--primary); box-shadow: 0 6px 16px rgba(20, 60, 160, .24); }
+.button-outline { background: var(--primary-soft); }
+.button-danger { box-shadow: 0 6px 16px rgba(192, 57, 43, .24); }
+.input, .login-input { border-radius: 12px; }
+.popup-box, .popup-content, .confirm-box, .popup-simple { box-shadow: var(--shadow-md); }
+.popup-box h3, .popup-title, .panel h3 { font-weight: 700; }
+.fold, .panel, .kpi, .stat, .notif-item, .debt-hero { border-color: var(--border); box-shadow: var(--shadow-sm); }
+.panel { padding: 16px; border-radius: 18px; }
+.panel .fold, .popup-box .fold { box-shadow: none; }
+.panel h3 i { color: var(--primary); }
+.doc-totals, .doc-total { background: var(--primary-soft); border-color: transparent; }
+.doc-totals .total-ttc, .doc-total span:last-child { color: var(--primary); }
+
+/* Grandes cartes de total, une teinte par écran */
+.summary, .debt-hero { --tone: 46, 111, 235; position: relative; overflow: hidden; border: 0; border-radius: 20px; background: linear-gradient(115deg, rgba(var(--tone), .04) 30%, rgba(var(--tone), .42)), var(--surface); box-shadow: var(--shadow-md); }
+.summary { min-height: 108px; align-content: center; padding: 18px; }
+.summary-label { display: flex; align-items: center; gap: 10px; }
+.summary-label::before { content: "\f0ca"; flex: none; width: 30px; height: 30px; display: grid; place-items: center; font: 900 .85rem "Font Awesome 6 Free"; color: #fff; background: rgb(var(--tone)); border-radius: 9px; }
+.summary::after { content: "\f0ca"; position: absolute; right: 56px; top: 50%; transform: translateY(-50%) rotate(-10deg); font: 900 5.6rem "Font Awesome 6 Free"; color: rgb(var(--tone)); opacity: .16; pointer-events: none; }
+.summary-value { position: relative; z-index: 1; font-size: 1.9rem; font-weight: 800; }
+.summary-sub { position: relative; z-index: 1; }
+.summary .add-icon { position: relative; z-index: 1; width: 42px; height: 42px; display: grid; place-items: center; font-size: 1.1rem; color: #fff; background: #1a55d9; border-radius: 50%; box-shadow: var(--shadow-md); }
+.summary .add-icon.fa-plus-circle::before { content: "\2b"; }
+.summary-actions { gap: 10px; }
+
+.summary:has(#ca-total), .summary:has(#ep-total) { --tone: 24, 168, 100; }
+.summary:has(#imp-remaining) { --tone: 226, 70, 80; }
+.summary:has(#rappel-count) { --tone: 242, 140, 30; }
+.summary:has(#en-count) { --tone: 130, 70, 230; }
+.summary:has(#cf-balance) { --tone: 20, 150, 200; }
+.summary:has(#ca-total) .summary-label::before, .summary:has(#ca-total)::after { content: "\f201"; }
+.summary:has(#ep-total) .summary-label::before, .summary:has(#ep-total)::after { content: "\f4d3"; }
+.summary:has(#imp-remaining) .summary-label::before, .summary:has(#imp-remaining)::after { content: "\f252"; }
+.summary:has(#rappel-count) .summary-label::before, .summary:has(#rappel-count)::after { content: "\f0f3"; }
+.summary:has(#en-count) .summary-label::before, .summary:has(#en-count)::after { content: "\f15c"; }
+.summary:has(#cf-balance) .summary-label::before { content: "\f023"; }
+.summary:has(#cf-balance)::after { content: "\f084"; }
+.summary:has(#ct-count) .summary-label::before { content: "\f007"; }
+.summary:has(#ct-count)::after { content: "\f0c0"; }
+.summary:has(#produit-value) .summary-label::before, .summary:has(#produit-value)::after { content: "\f49e"; }
+.summary:has(#produit-value)::after { right: 112px; }
+
+/* Filtres et onglets en pastilles */
+.chip { padding: 8px 14px; font-weight: 600; border-radius: 999px; box-shadow: var(--shadow-sm); }
+.chips { padding: 2px 1px 6px; margin-bottom: 8px; }
+.tabs { gap: 4px; padding: 4px; background: var(--surface); border: 0; border-radius: 14px; box-shadow: var(--shadow-sm); }
+.tab { margin: 0; border: 0; border-radius: 10px; }
+.tab.active { color: var(--on-primary); background: var(--primary); }
+
+/* Listes en cartes, teintées selon le sens du mouvement */
+.list { gap: 9px; }
+.list.compact { gap: 5px; }
+.item { border-color: transparent; box-shadow: var(--shadow-sm); }
+.item:has(.item-right.in, .item-right.entree) { background: linear-gradient(105deg, rgba(24, 168, 100, 0) 55%, rgba(24, 168, 100, .15)), var(--surface); }
+.item:has(.item-right.out, .item-right.sortie) { background: linear-gradient(105deg, rgba(226, 70, 80, 0) 55%, rgba(226, 70, 80, .16)), var(--surface); }
+.item.late { background: linear-gradient(105deg, rgba(226, 70, 80, .02) 40%, rgba(226, 70, 80, .22)), var(--surface); }
+.item.urgent { background: linear-gradient(105deg, rgba(242, 140, 30, .02) 40%, rgba(242, 140, 30, .22)), var(--surface); }
+.op-icon, .move-icon { width: 40px; height: 40px; display: grid; place-items: center; color: var(--primary); background: var(--primary-soft); border-radius: 12px; }
+.op-icon.in, .move-icon.entree { color: var(--success); background: rgba(24, 168, 100, .14); }
+.op-icon.out, .move-icon.sortie { color: var(--danger); background: rgba(226, 70, 80, .14); }
+.badge { padding: 2px 9px; border-radius: 999px; }
+.section-title { letter-spacing: .03em; }
+
+/* Cartes de services : pictogrammes dans des tuiles de couleur */
+.card { --tint: 26, 85, 217; border-color: transparent; border-radius: 16px; box-shadow: var(--shadow-sm); }
+.card i { width: 40px; height: 40px; display: grid; place-items: center; font-size: 1.1rem; color: rgb(var(--tint)); background: rgba(var(--tint), .14); border-radius: 12px; }
+.card[data-page="operations"], .card[data-page="entetes"], .card[data-page="devis"] { --tint: 128, 62, 222; }
+.card[data-page="impayes"], .card[data-page="rappel"] { --tint: 224, 60, 72; }
+.card[data-page="epargne"], .card[data-page="facture"], .card[data-page="ca"], .card[data-page="contact"] { --tint: 18, 150, 100; }
+.card[data-page="recu"], .card[data-page="produits"] { --tint: 230, 120, 20; }
+.card[data-page="isago"], .card[data-page="energie"] { --tint: 200, 140, 0; }
+.card[data-page="devispeinture"] { --tint: 214, 50, 130; }
+[data-cards="list"] .card i { width: 38px; height: 38px; }
+[data-cards="compact"] .card i { width: 38px; height: 38px; }
+[data-cards="color"] .card { background: linear-gradient(135deg, rgba(255, 255, 255, .14), rgba(0, 0, 0, .14)), var(--primary); }
+[data-cards="color"] .card i { color: inherit; background: rgba(255, 255, 255, .18); }
+[data-cards="bubble"] .card { box-shadow: none; }
+[data-cards="bubble"] .card i { width: 56px; height: 56px; background: linear-gradient(rgba(var(--tint), .14), rgba(var(--tint), .14)), var(--surface); border: 0; border-radius: 50%; box-shadow: var(--shadow-sm); }
+
+/* Accueil : bandeau et menu latéral */
+.slide { border-radius: 16px; }
+.slides { padding: 2px 0 4px; }
+.sm-head { border-radius: 0 0 22px 22px; background: linear-gradient(135deg, rgba(0, 0, 0, .12), rgba(255, 255, 255, .12)), var(--header); }
+.side-menu { background: var(--bg); }
+.sm-link { margin: 3px 12px; padding: 11px 12px; background: var(--surface); border: 0; border-radius: 14px; box-shadow: var(--shadow-sm); }
+.sm-link > i { width: 34px; height: 34px; display: grid; place-items: center; color: var(--primary); background: var(--primary-soft); border-radius: 10px; }
+.sm-foot { border-top: 0; }
+#logout.is-user { color: var(--danger); background: var(--danger-soft); }
+
+/* Barre d'onglets */
+.tab-bar { border-radius: 20px 20px 0 0; border-top: 0; box-shadow: 0 -4px 18px rgba(25, 52, 120, .1); }
+.tab-item { margin: 0; border-top: 0; }
+.tab-item i { min-width: 44px; padding: 4px 0; text-align: center; border-radius: 999px; }
+.tab-item.active i { color: var(--on-primary); background: var(--primary); }
+.tab-bar[data-style="float"] { border-radius: 20px; box-shadow: var(--shadow-md); }
+
+/* Sections repliables (Paramètres, Profil, Statistiques) */
+.fold-list { gap: 10px; }
+.fold { border-radius: 16px; }
+.fold > summary i { --tint: 26, 85, 217; width: 34px; height: 34px; margin-right: 10px; display: inline-grid; place-items: center; vertical-align: middle; color: rgb(var(--tint)); background: rgba(var(--tint), .14); border-radius: 10px; }
+.fold > summary small { margin-left: 44px; }
+.fold:not(:has(> summary i)) > summary small { margin-left: 0; }
+.fold > summary i:is(.fa-palette, .fa-key) { --tint: 128, 62, 222; }
+.fold > summary i:is(.fa-images, .fa-bell) { --tint: 220, 125, 10; }
+.fold > summary i:is(.fa-file-invoice, .fa-th-large) { --tint: 26, 85, 217; }
+.fold > summary i:is(.fa-shield-alt, .fa-heading) { --tint: 18, 150, 100; }
+.fold > summary i.fa-trash-alt { --tint: 224, 60, 72; }
+
+/* Interrupteurs (la liste des données à supprimer garde ses cases à cocher) */
+.switch-row input[type="checkbox"] { appearance: none; -webkit-appearance: none; position: relative; width: 42px; height: 24px; background: #b9c1d4; border-radius: 999px; cursor: pointer; transition: background .15s; }
+.switch-row input[type="checkbox"]::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; background: #fff; border-radius: 50%; transition: transform .15s; }
+.switch-row input[type="checkbox"]:checked { background: var(--primary); }
+.switch-row input[type="checkbox"]:checked::after { transform: translateX(18px); }
+.switch-row input[type="checkbox"]:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+#del-services input[type="checkbox"], input#del-all[type="checkbox"] { appearance: auto; -webkit-appearance: auto; width: 22px; height: 22px; background: none; }
+#del-services input[type="checkbox"]::after, input#del-all[type="checkbox"]::after { content: none; }
+
+/* Choix et couleurs ; la pastille « Défaut » suit le nouveau bleu */
+.choice.active { background: var(--primary-soft); }
+.swatch[data-hex=""] { --c: #1a55d9 !important; }
+
+/* À propos */
+.about { padding: 24px 18px; }
+.about-logo { box-shadow: var(--shadow-md); }
+
+/* Connexion */
+.login-page { background: radial-gradient(120% 70% at 85% 0%, rgba(70, 130, 255, .45), transparent 60%), radial-gradient(100% 60% at 0% 100%, rgba(40, 90, 210, .35), transparent 70%), var(--header); }
+.login-logo { height: 96px; }
+.login-box { border-radius: 24px; box-shadow: 0 18px 44px rgba(0, 0, 0, .3); }
+.login-tabs { border-radius: 999px; }
+.login-tab { border-radius: 999px; }
+.login-ghost.login-button { box-shadow: none; }
+
+/* Verrouillage */
+.lock-screen { background: radial-gradient(110% 60% at 80% 0%, rgba(70, 130, 255, .4), transparent 65%), var(--header); }
+.lock-dots span { border-color: rgba(255, 255, 255, .6); }
+.lock-dots span.on { background: #fff; border-color: #fff; }
+.lock-key { background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .28); }
+.lock-ok { background: #1a66ff; color: #fff; border-color: transparent; }
+.lock-finger { color: #a9c4ff; }
+.lock-finger-big { border-color: rgba(255, 255, 255, .35); }
+
+/* Bouton + à droite même quand la carte a une ligne de détail */
+.summary:has(.summary-sub) { padding-right: 76px; }
+.summary:has(.summary-sub) > .add-icon { position: absolute; right: 18px; top: calc(50% - 21px); }
+.summary:has(.summary-sub)::after { right: 66px; }
+
+/* Mode sombre : pictogrammes plus lisibles */
+[data-theme="dark"] .card i, [data-theme="dark"] .fold > summary i { filter: brightness(1.55); }
+[data-theme="dark"][data-cards="color"] .card i { filter: none; }
+
+/* En-têtes & pieds de page : espace entre la recherche et la liste */
+#en-list { margin-top: 14px; }
+
+/* Profil > Ma boutique : en-tête par défaut */
+.shop-info { margin: 0; }
+.shop-info div { padding: 7px 0; border-bottom: 1px solid var(--border); }
+.shop-info dt { font-size: .78rem; color: var(--muted); }
+.shop-info dd { margin: 0; font-weight: 600; white-space: pre-line; overflow-wrap: anywhere; }
+.shop-label { margin: 12px 0 6px; font-size: .78rem; font-weight: 600; color: var(--muted); }
+#profile-shop .tpl-sheet { margin-bottom: 12px; border: 1px solid var(--border); }

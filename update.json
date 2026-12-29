@@ -1,10 +1,24 @@
 {
-  "version": "1.4.0",
-  "mandatory": false,
+  "version": "1.5.0",
+  "mandatory": true,
   "notes": [
-    "Nouveau logo et écran de déverrouillage (code PIN et empreinte)",
-    "Bandeau d'informations sur l'accueil",
-    "Partage des documents en image",
-    "Sécurité renforcée"
+    "Refonte visuelle complète : en-tête bleu arrondi, nouveaux boutons, champs et cartes",
+    "Cartes de total colorées selon l'écran ; listes teintées en vert ou rouge",
+    "Pictogrammes colorés, nouvelle barre d'onglets, interrupteurs dans les paramètres",
+    "Connexion, verrouillage et mode sombre harmonisés avec le nouveau style",
+    "Bordures gauches supprimées de l'interface",
+    "Espace ajouté entre la recherche et la liste sur la page « En-têtes & pieds de page »",
+    "Liste des sections mise à jour : Ventes, Impayés, Épargne, Produits, Contacts, Reçus, Devis peinture, Reçus ISAGO, Reçus EDM / SOMAGEP, Factures, Devis, En-têtes et pieds de page, Coffre, Registre, Chiffre d'affaires, Rappels",
+    "Profil – « Ma boutique » : affichage de l'en-tête par défaut avant le bouton « Gérer mes en-têtes »",
+    "Informations : nom de l'entreprise, description, téléphone, adresse, message de pied de page, mentions et modèle (champs vides masqués)",
+    "Apparence : aperçu de l'en-tête et du pied de page avec modèle, couleur et logo",
+    "Sans en-tête : message invitant à en créer un ; le premier est affiché par défaut",
+    "Détail impayé : boutons « Encaisser » et « Nouvelle »",
+    "Détails impayé et épargne : flèche à côté du nom du client retirée ; flèche de l'en-tête ramenant à la liste",
+    "Produits : trois filtres « Tous », « Rupture » et « Faible » fonctionnant avec la recherche",
+    "Side menu : affichage du nom de l'entreprise par défaut au lieu de l'email de l'utilisateur connecté",
+    "Modèles d'en-têtes : ajout de la référence avec logo",
+    "Enregistrement d'en-têtes : option activer / désactiver le pied de page (aucune trace lorsqu'il est désactivé)",
+    "À-propos : texte « Télécharger l'APK » uniquement sur le bouton"
   ]
 }

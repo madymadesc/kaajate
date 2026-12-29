@@ -1,10 +1,17 @@
 import { getAuth, changePassword, resyncAll, syncNow, getSyncError, syncStatusText, SYNC_MODES, getSyncMode, setSyncMode } from "../utils/sync.js";
-import { toast, bindPasswordEyes } from "../utils/utils.js";
+import { toast, bindPasswordEyes, escapeHtml } from "../utils/utils.js";
+import { safeColor } from "../utils/security.js";
+import { getDefaultEntete } from "../documents/docdata.js";
+import { buildHeader, buildFooter } from "../documents/print.js";
+import { MODELES } from "../entetes/templates.js";
 
 export class ProfileModule {
     constructor() {
         this.onSync = (e) => this.setStatus(e.detail);
         window.addEventListener("kaajate:sync", this.onSync);
+        this.onPulled = () => this.renderShop();
+        window.addEventListener("kaajate:pulled", this.onPulled);
+        this.renderShop();
         document.getElementById("sync-now").addEventListener("click", () => this.sync());
         document.getElementById("sync-all").addEventListener("click", () => this.sync(true));
         const sel = document.getElementById("sync-mode");
@@ -40,6 +47,26 @@ export class ProfileModule {
     }
     destroy() {
         window.removeEventListener("kaajate:sync", this.onSync);
+        window.removeEventListener("kaajate:pulled", this.onPulled);
+    }
+
+    /** Ma boutique : informations et apparence de l'en-tête par défaut */
+    async renderShop() {
+        const e = await getDefaultEntete();
+        const box = document.getElementById("profile-shop");
+        if (!box) return;
+        if (!e) {
+            box.innerHTML = "<p>Aucun en-tête pour le moment. Créez-en un pour afficher les informations de votre boutique.</p>";
+            return;
+        }
+        const modele = MODELES.find(m => m.id === (e.modele || "classique")) || MODELES[0];
+        const rows = [["Nom de l'entreprise", e.nom], ["Description", e.description], ["Téléphone", e.telephone], ["E-mail", e.email], ["Adresse", e.adresse],
+            ["Message de pied de page", e.showFooter === false ? "Désactivé" : e.footerMessage], ["Mentions", e.showFooter === false ? "" : e.footerNote], ["Modèle", modele.label]];
+        const color = safeColor(e.couleur) || safeColor(localStorage.getItem("accent")) || "#0f766e";
+        box.innerHTML = `
+            <dl class="shop-info">${rows.filter(([, v]) => v).map(([k, v]) => `<div><dt>${k}</dt><dd>${escapeHtml(v)}</dd></div>`).join("")}</dl>
+            <p class="shop-label">Apparence</p>
+            <div class="tpl-sheet"><div class="tpl-inner" style="--pa:${color}">${buildHeader(e)}<div class="tpl-body">...</div>${buildFooter(e)}</div></div>`;
     }
 
     setStatus(text) {

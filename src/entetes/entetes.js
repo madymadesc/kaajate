@@ -8,7 +8,7 @@ import { MODELES, COULEURS, EXEMPLES } from "./templates.js";
 import { paged, renderMore } from "../utils/more.js";
 
 const $ = (id) => document.getElementById(id);
-const TEXT = { nom: "en-nom", description: "en-description", telephone: "en-telephone", adresse: "en-adresse", footerNote: "en-note" };
+const TEXT = { nom: "en-nom", description: "en-description", telephone: "en-telephone", email: "en-email", adresse: "en-adresse", footerNote: "en-note" };
 
 /** Aperçu miniature d'un en-tête + pied de page */
 const sheet = (e) => `<div class="tpl-inner" style="--pa:${safeColor(e.couleur) || safeColor(localStorage.getItem("accent")) || "#0f766e"}">${buildHeader(e)}<div class="tpl-body">...</div>${buildFooter(e)}</div>`;
@@ -31,7 +31,7 @@ export class EntetesModule {
         const all = (await dbAll("entetes")).sort((a, b) => a.nom.localeCompare(b.nom));
         $("en-count").textContent = all.length;
         const f = this.filter.toLowerCase();
-        const found = all.filter(e => [e.nom, e.telephone, e.adresse, e.description].some(x => (x || "").toLowerCase().includes(f)));
+        const found = all.filter(e => [e.nom, e.email, e.telephone, e.adresse, e.description].some(x => (x || "").toLowerCase().includes(f)));
         const shown = paged(this, found, this.filter);
         list.innerHTML = shown.length ? "" : `<div class="empty-state">${all.length ? "Aucun résultat." : "Aucun en-tête.<br/>Touchez + ou consultez les modèles d'exemple."}</div>`;
         shown.forEach(e => {
@@ -109,13 +109,14 @@ export class EntetesModule {
 
     current() {
         const e = { modele: this.state.modele, couleur: this.state.couleur, logo: this.state.logo,
-            footerMessage: $("en-message").value.trim(), showAuto: $("en-auto").checked, parDefaut: $("en-default").checked };
+            footerMessage: $("en-message").value.trim(), showAuto: $("en-auto").checked, showFooter: $("en-footer").checked, parDefaut: $("en-default").checked };
         Object.entries(TEXT).forEach(([k, el]) => { e[k] = $(el).value.trim(); });
         return e;
     }
 
     preview() {
         const e = this.current();
+        $("en-footer-fields").classList.toggle("hidden", !e.showFooter);
         $("en-preview").innerHTML = sheet(Object.assign({}, e, { nom: e.nom || "Nom de l'entreprise" }));
         $("en-logo-clear").classList.toggle("hidden", !this.state.logo);
     }
@@ -156,6 +157,7 @@ export class EntetesModule {
         Object.entries(TEXT).forEach(([k, el]) => { $(el).value = e ? e[k] || "" : ""; });
         $("en-message").value = e && e.footerMessage !== undefined ? e.footerMessage : "Merci de votre confiance";
         $("en-auto").checked = e ? e.showAuto !== false : true;
+        $("en-footer").checked = e ? e.showFooter !== false : true;
         $("en-default").checked = id ? !!e.parDefaut : (await dbAll("entetes")).length === 0;
         this.state = { modele: (e && e.modele) || "classique", couleur: (e && e.couleur) || "", logo: (e && e.logo) || "" };
         $("en-logo-file").value = "";

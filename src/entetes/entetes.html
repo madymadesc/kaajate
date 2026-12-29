@@ -18,7 +18,8 @@
       <h3 id="en-form-title">Nouvel en-tête</h3>
       <div class="field"><label for="en-nom">Nom de l'entreprise *</label><input id="en-nom" class="input" type="text" maxlength="100" /></div>
       <div class="field"><label for="en-description">Description</label><textarea id="en-description" class="input" rows="2" maxlength="200" placeholder="Une ligne par information (ex : métier, slogan)"></textarea></div>
-      <div class="field"><label for="en-telephone">Téléphone</label><input id="en-telephone" class="input" type="tel" maxlength="30" /></div>
+      <div class="field"><label for="en-telephone">Téléphone</label><input id="en-telephone" class="input" type="tel" maxlength="60" /></div>
+      <div class="field"><label for="en-email">E-mail</label><input id="en-email" class="input" type="email" maxlength="80" /></div>
       <div class="field"><label for="en-adresse">Adresse</label><textarea id="en-adresse" class="input" rows="2" maxlength="300"></textarea></div>
 
       <details class="fold">
@@ -37,14 +38,17 @@
         </div>
       </details>
       <details class="fold">
-        <summary><span>Pied de page</span><small>message, mentions</small></summary>
+        <summary><span>Pied de page</span><small>activer, message, mentions</small></summary>
         <div class="fold-body">
+      <label class="switch-row"><span>Afficher le pied de page</span><input id="en-footer" type="checkbox" checked /></label>
+      <div id="en-footer-fields">
       <div class="field"><label for="en-message">Message</label><input id="en-message" class="input" type="text" maxlength="150" placeholder="Merci de votre confiance" /></div>
       <div class="field"><label for="en-note">Mentions (RCCM, banque, conditions...)</label><textarea id="en-note" class="input" rows="3" maxlength="400"></textarea></div>
       <label class="switch-row"><span>Afficher « Document généré automatiquement »</span><input id="en-auto" type="checkbox" checked /></label>
-      <label class="switch-row"><span>Utiliser par défaut</span><input id="en-default" type="checkbox" /></label>
+      </div>
         </div>
       </details>
+      <label class="switch-row"><span>Utiliser par défaut</span><input id="en-default" type="checkbox" /></label>
       <button id="en-save" class="button"><i class="fas fa-save"></i> Enregistrer</button>
     </div>
   </div>

@@ -4,6 +4,7 @@ import { escapeHtml, formatNumber, numberToLetters, loadScript, toast } from "..
 import { VENDOR } from "../utils/vendor.js";
 import { shareBlob } from "../utils/native.js";
 import { TYPES, EXTRA_LINES } from "./docdata.js";
+import { buildImageHeader, MODELES_IMAGES } from "./entete-images.js";
 import { buildBanner, buildPeintureInner, modeleOf, PEINTURE_MODELES } from "./peinture.js";
 
 const CUR = "FCFA";
@@ -27,9 +28,10 @@ const INFO_LABELS = [
 /** En-tête : 6 modèles (classique, bandeau, élégant, minimal, encadré, latéral) */
 export function buildHeader(e) {
     if (!e) return "";
+    if (MODELES_IMAGES.includes(e.modele)) return buildImageHeader(e, e.modele);
     const modele = ["classique", "bandeau", "elegant", "minimal", "encadre", "lateral", "peinture"].includes(e.modele) ? e.modele : "classique";
     if (modele === "peinture") return buildBanner(e, Object.assign({}, PEINTURE_MODELES[0], safeColor(e.couleur) ? { band: safeColor(e.couleur) } : {}));
-    const contacts = [e.telephone ? `Tél : ${escapeHtml(e.telephone)}` : "", e.adresse ? escapeHtml(e.adresse) : ""].filter(Boolean);
+    const contacts = [e.telephone ? `Tél : ${escapeHtml(e.telephone)}` : "", e.adresse ? escapeHtml(e.adresse) : "", e.email ? escapeHtml(e.email) : ""].filter(Boolean);
     return `
       <div class="hd hd-${modele}">
         <div class="hd-id">
@@ -41,6 +43,7 @@ export function buildHeader(e) {
 }
 
 export function buildFooter(e, extraNote = "") {
+    if (e && e.showFooter === false) return "";   // pied de page désactivé : aucun élément, donc aucune bordure ni fond
     const modele = (e && e.modele) || "classique";
     const message = e && e.footerMessage !== undefined ? e.footerMessage : "Merci de votre confiance";
     return `

@@ -11,24 +11,27 @@ import { getLock, applyLock, setDelay, showLockScreen, deviceLockAvailable } fro
 
 const $ = (id) => document.getElementById(id);
 
-// Services dont on peut supprimer les données (les documents sont séparés par type)
+// Services dont on peut supprimer les données : mêmes services que dans l'application
+// (les documents sont séparés par type et par groupe)
+const docGroup = (d) => d.groupe || (d.isISAGO || d.typeRecu === "ISAGO" ? "isago" : "defaut");
 const DEL_SERVICES = [
-    { id: "clients", label: "Clients", store: "clients" },
-    { id: "masters", label: "Fournisseurs", store: "masters" },
-    { id: "produits", label: "Produits", store: "produits" },
-    { id: "ventes", label: "Ventes", store: "ventes" },
-    { id: "impayes", label: "Impayés", store: "impayes" },
-    { id: "rappels", label: "Rappels", store: "rappels" },
-    { id: "ca", label: "Chiffre d'affaires", store: "ca" },
-    { id: "registre", label: "Registre", store: "registre" },
-    { id: "coffre", label: "Coffre", store: "coffre" },
-    { id: "recu", label: "Reçus", store: "documents", type: "recu" },
-    { id: "facture", label: "Factures", store: "documents", type: "facture" },
-    { id: "devis", label: "Devis", store: "documents", type: "devis" },
-    { id: "entetes", label: "En-têtes et pieds de page", store: "entetes" },
-    { id: "ussd", label: "Codes USSD", store: "ussd" },
-    { id: "services", label: "Service client", store: "services" },
-    { id: "epargne", label: "Épargne", store: "epargne" }
+    { id: "ventes", label: "Ventes", stores: ["ventes"] },
+    { id: "impayes", label: "Impayés", stores: ["impayes"] },
+    { id: "epargne", label: "Épargne", stores: ["epargne"] },
+    { id: "produits", label: "Produits", stores: ["produits"] },
+    // Contact regroupe les clients, fournisseurs, numéros de service client et codes USSD
+    { id: "contact", label: "Contacts", stores: ["clients", "masters", "services", "ussd"] },
+    { id: "recu", label: "Reçus", stores: ["documents"], match: d => d.type === "recu" && !["isago", "energie"].includes(docGroup(d)) },
+    { id: "devispeinture", label: "Devis peinture", stores: ["documents"], match: d => d.type === "devis" && docGroup(d) === "peinture" },
+    { id: "isago", label: "Reçus ISAGO", stores: ["documents"], match: d => d.type === "recu" && docGroup(d) === "isago" },
+    { id: "energie", label: "Reçus EDM / SOMAGEP", stores: ["documents"], match: d => d.type === "recu" && docGroup(d) === "energie" },
+    { id: "facture", label: "Factures", stores: ["documents"], match: d => d.type === "facture" },
+    { id: "devis", label: "Devis", stores: ["documents"], match: d => d.type === "devis" && docGroup(d) !== "peinture" },
+    { id: "entetes", label: "En-têtes et pieds de page", stores: ["entetes"] },
+    { id: "coffre", label: "Coffre", stores: ["coffre"] },
+    { id: "registre", label: "Registre", stores: ["registre"] },
+    { id: "ca", label: "Chiffre d'affaires", stores: ["ca"] },
+    { id: "rappels", label: "Rappels", stores: ["rappels"] }
 ];
 const two = (n) => String(n).padStart(2, "0");
 /** Date (AAAA-MM-JJ) d'un enregistrement : sa date métier, sinon sa date de création */
@@ -366,10 +369,12 @@ export class SettingsModule {
         if (from > to) return { error: "La date de début doit précéder la date de fin." };
         const targets = [];
         for (const service of selected) {
-            const ids = (await dbAll(service.store))
-                .filter(r => (!service.type || r.type === service.type) && recordDay(r) >= from && recordDay(r) <= to)
-                .map(r => r.id);
-            targets.push({ service, ids });
+            for (const store of service.stores) {
+                const ids = (await dbAll(store))
+                    .filter(r => (!service.match || service.match(r)) && recordDay(r) >= from && recordDay(r) <= to)
+                    .map(r => r.id);
+                targets.push({ service, store, ids });
+            }
         }
         return { targets };
     }
@@ -386,9 +391,9 @@ export class SettingsModule {
         if (r.error) { toast(r.error, 3000, "error"); return; }
         const total = r.targets.reduce((s, t) => s + t.ids.length, 0);
         if (!total) { toast("Aucun élément dans cette période", 3000, "info"); return; }
-        const names = r.targets.filter(t => t.ids.length).map(t => t.service.label).join(", ");
+        const names = [...new Set(r.targets.filter(t => t.ids.length).map(t => t.service.label))].join(", ");
         confirmation(`Supprimer définitivement ${formatNumber(total)} élément(s) (${names}) du ${$("del-from").value} au ${$("del-to").value} ? La suppression s'applique aussi à votre compte si vous êtes connecté. Les ventes supprimées ne remettent pas le stock.`, async () => {
-            for (const t of r.targets) if (t.ids.length) await dbDelete(t.service.store, t.ids);
+            for (const t of r.targets) if (t.ids.length) await dbDelete(t.store, t.ids);
             toast(`${formatNumber(total)} élément(s) supprimés`, 3000, "success");
             this.updateDeleteCount();
         });

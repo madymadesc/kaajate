@@ -163,3 +163,19 @@
 .format-A6 .pt-table, .format-T80 .pt-table, .format-T58 .pt-table { font-size: .95em; }
 .format-T80 .pt-body, .format-T58 .pt-body { padding: 0 2%; }
 
+
+/* ===== En-têtes pleine largeur ===== */
+.tpl-sheet .tpl-body:last-child { margin-bottom: 0; border-bottom: 0; }
+.hm { margin: -12mm -12mm 12px; }
+.hm-svg { display: block; width: 100%; height: auto; }
+.hm-ticket { display: none; text-align: center; }
+.format-A5 .hm { margin: -8mm -8mm 10px; }
+.format-A6 .hm { margin: -5mm -5mm 8px; }
+.format-T80 .hm, .format-T58 .hm { margin: 0 0 8px; }
+.format-T80 .hm-svg, .format-T58 .hm-svg { display: none; }
+.format-T80 .hm-ticket, .format-T58 .hm-ticket { display: block; }
+.hm-ticket .hd-logo { display: block; margin: 0 auto 4px; }
+.tpl-sheet .hm { margin: -10px -10px 8px; }
+.print-page .watermark:has(.hm) { overflow: visible; }
+.ft-courbes, .ft-vague, .ft-filet { border-top: 2px solid var(--pa); }
+.ft-sobre { border-top: 1px solid #bbb; }

@@ -12,6 +12,7 @@ export class ProduitsModule {
     constructor() {
         this.editingId = null;
         this.filter = "";
+        this.stockFilter = "tous";   // tous | rupture | faible
         this.onPulled = () => this.renderList();
         this.setupEvents();
         this.renderList();
@@ -27,9 +28,10 @@ export class ProduitsModule {
         $("produit-value").textContent = formatMoney(all.reduce((s, p) => s + p.price * p.stock, 0));
 
         const f = this.filter.toLowerCase();
-        const found = all.filter(p => p.name.toLowerCase().includes(f) || (p.barcode || "").includes(f)).sort((a, b) => a.name.localeCompare(b.name));
-        const shown = paged(this, found, this.filter);
-        list.innerHTML = shown.length ? "" : `<div class="empty-state">Aucun produit.</div>`;
+        const found = all.filter(p => (p.name.toLowerCase().includes(f) || (p.barcode || "").includes(f)) &&
+            (this.stockFilter === "tous" || (this.stockFilter === "rupture" ? p.stock <= 0 : p.stock > 0 && p.stock <= LOW_STOCK))).sort((a, b) => a.name.localeCompare(b.name));
+        const shown = paged(this, found, this.stockFilter + "|" + this.filter);
+        list.innerHTML = shown.length ? "" : `<div class="empty-state">${this.stockFilter === "rupture" ? "Aucun produit en rupture." : this.stockFilter === "faible" ? "Aucun produit en stock faible." : "Aucun produit."}</div>`;
         shown.forEach(p => {
             const badge = p.stock <= 0 ? `<span class="badge badge-danger">Rupture</span>`
                 : p.stock <= LOW_STOCK ? `<span class="badge badge-warn">Stock faible</span>` : "";
@@ -53,6 +55,13 @@ export class ProduitsModule {
             onTap: (el) => this.showDetail(el.dataset.id),
             onEdit: (el) => this.openForm(el.dataset.id),
             onDelete: (el) => this.remove(el.dataset.id)
+        });
+        $("produit-filters").addEventListener("click", (e) => {
+            const b = e.target.closest("[data-f]");
+            if (!b) return;
+            this.stockFilter = b.dataset.f;
+            $("produit-filters").querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c === b));
+            this.renderList();
         });
         $("produit-search").addEventListener("input", (e) => { this.filter = e.target.value; this.renderList(); });
         $("produit-add").addEventListener("click", () => this.openForm(null));

@@ -308,7 +308,6 @@ export class ImpayesModule {
         });
         $("imp-search").addEventListener("input", (e) => { this.search = e.target.value; this.refresh(); });
         $("imp-add").addEventListener("click", () => this.openForm(null));
-        $("imp-back").addEventListener("click", () => this.onBack());
         $("imp-add-line").addEventListener("click", () => this.openForm(null, this.selected || ""));
         $("imp-pay-client").addEventListener("click", () => this.openPay({ client: this.selected }));
         $("imp-form-close").addEventListener("click", () => $("imp-form").classList.add("hidden"));

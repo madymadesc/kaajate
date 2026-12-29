@@ -1,13 +1,15 @@
 import { getAuth, signOut } from "../utils/sync.js";
 import { toast, confirmation, navigateTo } from "../utils/utils.js";
 import { SERVICES, cardHtml, getFavorites, setFavorites } from "../utils/services.js";
+import { getDefaultEntete } from "../documents/docdata.js";
+import { safeImage } from "../utils/security.js";
 import { HomeSlider } from "./slider.js";
 import { checkForUpdate, showUpdatePopup } from "../utils/updater.js";
 import { APP_VERSION } from "../utils/version.js";
 import { getOperations, opItemHtml, enableOpGestures } from "../operations/ops.js";
 export class HomeModule {
     constructor() {
-        this.onPulled = () => { this.renderFavorites(); this.renderRecent(); };
+        this.onPulled = () => { this.renderFavorites(); this.renderRecent(); this.loadUserInfo(); };
         this.bindMenuToggle();
         this.bindFavorites();
         enableOpGestures(document.getElementById("recent-list"), (el) => this.recent && this.recent.get(el.dataset.key), () => this.renderRecent());
@@ -28,11 +30,17 @@ export class HomeModule {
         const name = document.getElementById("username");
         const btn = document.getElementById("logout");
         const isUser = !!auth && auth.mode === "user";
+        // nom de l'entreprise (en-tête par défaut) : l'e-mail du compte reste visible dans le Profil
+        const entete = await getDefaultEntete();
+        const company = entete && entete.nom;
         if (name)
-            name.textContent = isUser ? (auth.email || (auth.provider === "facebook" ? "Compte Facebook" : "Connecté")) : "Invité";
+            name.textContent = company || (isUser ? "Mon entreprise" : "Invité");
         const avatar = document.getElementById("sm-avatar");
-        if (avatar && isUser && auth.email)
-            avatar.textContent = auth.email.charAt(0).toUpperCase();
+        const logo = entete && safeImage(entete.logo);
+        if (avatar && logo)
+            avatar.innerHTML = `<img src="${logo}" alt="">`;
+        else if (avatar && company)
+            avatar.textContent = company.charAt(0).toUpperCase();
         const chip = document.getElementById("sm-chip");
         if (chip) {
             chip.textContent = isUser ? "Connecté" : "Sans compte";

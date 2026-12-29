@@ -27,6 +27,8 @@ html[data-tabbar="off"] .app-container { padding-bottom: calc(24px + env(safe-ar
 .side-menu.visible { transform: none; }
 .sm-head { display: flex; align-items: center; gap: 12px; padding: calc(26px + env(safe-area-inset-top, 0px)) 16px 18px; color: var(--on-header); background: var(--header); }
 .sm-avatar { flex: none; width: 46px; height: 46px; display: grid; place-items: center; font-size: 1.2rem; font-weight: 700; background: rgba(255, 255, 255, .16); border-radius: 50%; }
+.sm-avatar img { width: 80%; height: 80%; object-fit: contain; }
+.sm-avatar:has(img) { background: #fff; }
 .sm-user { min-width: 0; }
 .user-name { font-weight: 600; overflow-wrap: anywhere; line-height: 1.25; }
 .sm-chip { display: inline-block; margin-top: 4px; font-size: .75rem; opacity: .75; }
